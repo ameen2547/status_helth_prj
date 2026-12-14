@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ACE LIVE | System Monitoring</title>
+  <!-- Front-end libraries (pinned versions). See README → "Front-end libraries". -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>
+    if (window.tailwind) {
+      tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'Prompt', 'system-ui', 'sans-serif'] } } } };
+    }
+  </script>
+  <style>
+    :root { --bg: #05070f; }
+    html, body { background: var(--bg); color: #e2e8f0; }
+    body { font-family: Inter, Prompt, system-ui, sans-serif; min-height: 100vh;
+      background-image: radial-gradient(1100px 600px at 10% -10%, rgba(99,102,241,.18), transparent 60%),
+                        radial-gradient(900px 500px at 95% 0%, rgba(6,182,212,.12), transparent 55%),
+                        radial-gradient(800px 600px at 50% 110%, rgba(147,51,234,.10), transparent 60%);
+      background-attachment: fixed; }
+    .glass { background: linear-gradient(145deg, rgba(17,24,43,.78), rgba(9,13,26,.72)); border: 1px solid rgba(148,163,184,.12);
+      box-shadow: 0 10px 40px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.04); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .glass-hover { transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .glass-hover:hover { transform: translateY(-2px); border-color: rgba(129,140,248,.35); box-shadow: 0 14px 44px rgba(49,46,129,.25); }
+    .skeleton { background: linear-gradient(90deg, rgba(51,65,85,.35) 25%, rgba(71,85,105,.5) 37%, rgba(51,65,85,.35) 63%); background-size: 400% 100%; animation: sk 1.4s ease infinite; border-radius: .5rem; }
+    @keyframes sk { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+    .fade-in { animation: fi .25s ease both; } @keyframes fi { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .pulse-dot { animation: pd 2s infinite; } @keyframes pd { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
+
+    input, select, textarea { color-scheme: dark; }
+    .field { width: 100%; background: rgba(2,6,23,.6); border: 1px solid rgba(148,163,184,.18); border-radius: .75rem; padding: .55rem .8rem; font-size: .875rem; outline: none; color: #e2e8f0; }
+    .field:focus { border-color: rgba(129,140,248,.6); box-shadow: 0 0 0 3px rgba(99,102,241,.18); }
+    .btn { display: inline-flex; align-items: center; gap: .4rem; border-radius: .75rem; padding: .55rem .9rem; font-size: .85rem; font-weight: 600; transition: all .15s; white-space: nowrap; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; box-shadow: 0 6px 20px rgba(99,102,241,.3); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+    .btn-ghost { background: rgba(30,41,59,.55); border: 1px solid rgba(148,163,184,.16); color: #cbd5e1; }
+    .btn-ghost:hover:not(:disabled) { background: rgba(51,65,85,.6); color: #fff; }
+    .btn.tab-active { background: rgba(99,102,241,.22) !important; color: #c7d2fe !important; border-color: rgba(129,140,248,.45) !important; }
+    .btn-danger { background: rgba(127,29,29,.45); border: 1px solid rgba(248,113,113,.3); color: #fecaca; }
+    .btn-danger:hover:not(:disabled) { background: rgba(153,27,27,.6); }
+    .toggle { position: relative; width: 2.5rem; height: 1.4rem; border-radius: 999px; background: #334155; transition: background .2s; flex-shrink: 0; }
+    .toggle::after { content: ''; position: absolute; top: .2rem; left: .2rem; width: 1rem; height: 1rem; border-radius: 999px; background: #fff; transition: transform .2s; }
+    .toggle.on { background: linear-gradient(135deg, #06b6d4, #6366f1); } .toggle.on::after { transform: translateX(1.1rem); }
+    .toggle:disabled { opacity: .45; cursor: not-allowed; }
+    table.data th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; font-weight: 600; text-align: left; padding: .6rem .75rem; border-bottom: 1px solid rgba(148,163,184,.12); white-space: nowrap; }
+    table.data td { padding: .6rem .75rem; border-bottom: 1px solid rgba(148,163,184,.07); font-size: .82rem; vertical-align: top; }
+    table.data tr:hover td { background: rgba(30,41,59,.35); }
+    .scroll-x { overflow-x: auto; } .scroll-y { max-height: 28rem; overflow-y: auto; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+    .swal2-popup { background: #0b1122 !important; color: #e2e8f0 !important; border: 1px solid rgba(148,163,184,.15); border-radius: 1.25rem !important; }
+    .swal2-title { color: #f1f5f9 !important; font-size: 1.2rem !important; } .swal2-html-container { color: #cbd5e1 !important; text-align: left !important; }
+    .swal2-popup.swal2-toast { background: rgba(15,23,42,.96) !important; }
+    #modal-backdrop { background: rgba(2,6,23,.72); backdrop-filter: blur(4px); }
+  </style>
+</head>
+<body class="antialiased">
+<div class="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+  <!-- ============================ HEADER ============================ -->
+  <header class="glass rounded-2xl p-5 mb-5">
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 shadow-lg shadow-indigo-900/40">
+          <i data-lucide="activity" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-wide text-white">ACE LIVE SYSTEM MONITORING</h1>
+          <p class="text-sm text-slate-400">System Monitoring Portal <span class="text-slate-600">•</span> <span id="clock" class="tabular-nums text-slate-300">—</span></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/50 border border-slate-700/50 text-xs">
+          <span id="engine-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span class="text-slate-400">Engine:</span><span id="engine-label" class="font-semibold text-slate-200">—</span>
+        </div>
+        <div class="px-3 py-2 rounded-xl bg-slate-900/50 border border-slate-700/50 text-xs text-slate-400">
+          Last refresh: <span id="last-refresh" class="text-slate-200 tabular-nums">—</span>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer" title="Time-driven trigger (admin only)">
+          <button id="auto-monitor-toggle" class="toggle" type="button" aria-label="Auto monitoring"></button>Auto Monitoring
+        </label>
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer" title="Reload results in this browser">
+          <button id="auto-refresh-toggle" class="toggle" type="button" aria-label="Auto refresh"></button>Auto Refresh
+        </label>
+        <button id="refresh-all" class="btn btn-primary"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh All</button>
+      </div>
+    </div>
+    <div id="engine-warning" class="hidden mt-4 text-xs rounded-xl px-4 py-2 bg-amber-500/10 border border-amber-500/30 text-amber-200"></div>
+  </header>
+
+  <!-- ============================ TABS ============================ -->
+  <nav class="flex gap-2 mb-5 overflow-x-auto">
+    <button data-tab="dashboard" class="tab-btn btn btn-ghost tab-active"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Dashboard</button>
+    <button data-tab="analytics" class="tab-btn btn btn-ghost"><i data-lucide="bar-chart-3" class="w-4 h-4"></i>Analytics</button>
+    <button data-tab="admin" id="admin-tab-btn" class="tab-btn btn btn-ghost hidden"><i data-lucide="shield-check" class="w-4 h-4"></i>Admin</button>
+    <div class="ml-auto hidden sm:flex items-center text-xs text-slate-500 gap-2"><i data-lucide="user" class="w-3.5 h-3.5"></i><span id="user-email">—</span><span id="user-role" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300"></span></div>
+  </nav>
+
+  <!-- ============================ DASHBOARD ============================ -->
+  <section id="tab-dashboard">
+    <div id="summary" class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3 mb-5"></div>
+
+    <div class="glass rounded-2xl p-4 mb-5 flex flex-col lg:flex-row gap-3 lg:items-center">
+      <div class="relative flex-1">
+        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
+        <input id="search" class="field pl-9" placeholder="ค้นหาระบบ / Search systems…" autocomplete="off">
+      </div>
+      <select id="filter-category" class="field lg:w-48"><option value="">All categories</option></select>
+      <select id="filter-status" class="field lg:w-52">
+        <option value="">All statuses</option><option value="ONLINE">Online</option><option value="OFFLINE">Offline</option>
+        <option value="ERROR">Error</option><option value="ACCESS_RESTRICTED">Access Restricted</option><option value="UNKNOWN">Unknown</option>
+      </select>
+      <select id="sort" class="field lg:w-52">
+        <option value="name">Sort: Name</option><option value="status">Sort: Status (worst first)</option>
+        <option value="rt-asc">Sort: Response time ↑</option><option value="rt-desc">Sort: Response time ↓</option>
+        <option value="checked">Sort: Last checked</option>
+      </select>
+    </div>
+
+    <div id="cards" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4"></div>
+
+    <p class="mt-6 text-xs text-slate-500 leading-relaxed">
+      <b class="text-slate-400">Note:</b> ONLINE means the URL answered successfully. It does not prove every feature inside the app works,
+      unless a <span class="text-cyan-300">Health Check</span> is configured (✓ Verified). ACCESS RESTRICTED means the endpoint answered but
+      requires Google sign-in, so the monitor cannot see inside. Checks are scheduled samples, not real-time streaming.
+    </p>
+  </section>
+
+  <!-- ============================ ANALYTICS ============================ -->
+  <section id="tab-analytics" class="hidden">
+    <div class="glass rounded-2xl p-4 mb-5 flex flex-col lg:flex-row gap-3 lg:items-end">
+      <div class="flex gap-2 flex-wrap" id="range-buttons">
+        <button data-range="24h" class="range-btn btn btn-ghost tab-active">Last 24 Hours</button>
+        <button data-range="7d" class="range-btn btn btn-ghost">Last 7 Days</button>
+        <button data-range="30d" class="range-btn btn btn-ghost">Last 30 Days</button>
+        <button data-range="custom" class="range-btn btn btn-ghost">Custom</button>
+      </div>
+      <div id="custom-range" class="hidden flex gap-2 items-end">
+        <label class="text-xs text-slate-400">From<input type="date" id="range-start" class="field mt-1"></label>
+        <label class="text-xs text-slate-400">To<input type="date" id="range-end" class="field mt-1"></label>
+        <button id="apply-range" class="btn btn-primary">Apply</button>
+      </div>
+      <select id="analytics-system" class="field lg:w-64 lg:ml-auto"><option value="">All systems</option></select>
+    </div>
+    <div id="analytics-body"></div>
+  </section>
+
+  <!-- ============================ ADMIN ============================ -->
+  <section id="tab-admin" class="hidden">
+    <div class="flex gap-2 mb-4 overflow-x-auto">
+      <button data-admin="systems" class="admin-btn btn btn-ghost tab-active"><i data-lucide="server" class="w-4 h-4"></i>Systems</button>
+      <button data-admin="settings" class="admin-btn btn btn-ghost"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i>Monitoring</button>
+      <button data-admin="alerts" class="admin-btn btn btn-ghost"><i data-lucide="bell-ring" class="w-4 h-4"></i>Alerts</button>
+      <button data-admin="logs" class="admin-btn btn btn-ghost"><i data-lucide="scroll-text" class="w-4 h-4"></i>Logs &amp; Export</button>
+    </div>
+    <div id="admin-body"></div>
+  </section>
+
+  <footer class="mt-10 pb-4 text-center text-xs text-slate-600">ACE LIVE System Monitoring Portal <span id="app-version"></span> • Google Apps Script</footer>
+</div>
+
+<!-- ============================ DETAILS MODAL ============================ -->
+<div id="modal" class="hidden fixed inset-0 z-50">
+  <div id="modal-backdrop" class="absolute inset-0"></div>
+  <div class="relative h-full overflow-y-auto p-4 flex items-start justify-center">
+    <div class="glass rounded-2xl w-full max-w-4xl mt-8 mb-8 fade-in" style="background:rgba(9,13,26,.97)">
+      <div class="flex items-center justify-between p-5 border-b border-slate-800">
+        <h3 id="modal-title" class="text-lg font-semibold text-white">Details</h3>
+        <button id="modal-close" class="btn btn-ghost" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="modal-body" class="p-5"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+ * ACE LIVE Monitoring — front-end.
+ * All data comes from the server via google.script.run. All values rendered
+ * into HTML go through esc() (output escaping). The UI hides admin controls
+ * for non-admins, but the SERVER enforces every permission.
+ * ========================================================================= */
+'use strict';
+
+const STATUS_META = {
+  ONLINE:            { label: 'Online',            dot: 'bg-emerald-400', text: 'text-emerald-300', chip: 'bg-emerald-500/10 border-emerald-500/30', hex: '#34d399', icon: 'check-circle-2', rank: 5 },
+  OFFLINE:           { label: 'Offline',           dot: 'bg-red-500',     text: 'text-red-300',     chip: 'bg-red-500/10 border-red-500/30',         hex: '#ef4444', icon: 'wifi-off',       rank: 1 },
+  ERROR:             { label: 'Error',             dot: 'bg-orange-500',  text: 'text-orange-300',  chip: 'bg-orange-500/10 border-orange-500/30',   hex: '#f97316', icon: 'alert-octagon',  rank: 2 },
+  ACCESS_RESTRICTED: { label: 'Access Restricted', dot: 'bg-amber-400',   text: 'text-amber-300',   chip: 'bg-amber-500/10 border-amber-500/30',     hex: '#fbbf24', icon: 'lock',           rank: 4 },
+  UNKNOWN:           { label: 'Unknown',           dot: 'bg-slate-500',   text: 'text-slate-300',   chip: 'bg-slate-500/10 border-slate-500/30',     hex: '#64748b', icon: 'help-circle',    rank: 3 }
+};
+const state = {
+  data: null, loading: true, busy: new Set(), refreshingAll: false,
+  autoRefresh: localStorage.getItem('ace.autoRefresh') !== 'off', refreshTimer: null,
+  tab: 'dashboard', range: '24h', analytics: null, charts: {}, admin: null, adminTab: 'systems', lastRefresh: null
+};
+
+// ----------------------------------------------------------------- helpers
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const esc = (v) => String(v ?? '').replace(/[&<>"'`]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
+const icons = () => { if (window.lucide) lucide.createIcons(); };
+const fmtMs = (ms) => ms == null ? '—' : ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : ms + ' ms';
+const fmtPct = (p) => p == null ? '—' : p.toFixed(p >= 99.95 || p === 0 ? 0 : 2) + '%';
+const fmtTime = (iso) => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'medium' }); };
+const ago = (iso) => {
+  if (!iso) return 'never'; const s = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return s + 's ago'; if (s < 3600) return Math.round(s / 60) + 'm ago'; if (s < 86400) return Math.round(s / 3600) + 'h ago'; return Math.round(s / 86400) + 'd ago';
+};
+const safeHref = (u) => /^https:\/\//i.test(String(u || '')) ? esc(u) : '#';
+const meta = (s) => STATUS_META[s] || STATUS_META.UNKNOWN;
+
+/** Promise wrapper around google.script.run. */
+function api(fn, ...args) {
+  return new Promise((resolve, reject) => {
+    if (!window.google || !google.script || !google.script.run) { reject(new Error('Not running inside Google Apps Script.')); return; }
+    google.script.run.withSuccessHandler(resolve).withFailureHandler((e) => reject(e instanceof Error ? e : new Error(e && e.message ? e.message : String(e))))[fn](...args);
+  });
+}
+const Toast = window.Swal ? Swal.mixin({ toast: true, position: 'bottom-end', showConfirmButton: false, timer: 3500, timerProgressBar: true }) : null;
+function toast(icon, title) { if (Toast) Toast.fire({ icon, title }); else console.log(icon, title); }
+async function confirmBox(title, text, confirmText = 'Confirm', danger = false) {
+  if (!window.Swal) return window.confirm(title + '\n' + text);
+  const r = await Swal.fire({ title, html: esc(text), icon: danger ? 'warning' : 'question', showCancelButton: true, confirmButtonText: confirmText,
+    confirmButtonColor: danger ? '#dc2626' : '#6366f1', cancelButtonColor: '#334155' });
+  return r.isConfirmed;
+}
+
+// ----------------------------------------------------------------- clock / header
+function tickClock() {
+  const tz = state.data?.app?.timezone || 'Asia/Bangkok';
+  $('#clock').textContent = new Date().toLocaleString('th-TH', { timeZone: tz, dateStyle: 'medium', timeStyle: 'medium' });
+}
+function renderHeader() {
+  const d = state.data; if (!d) return;
+  const e = d.engine;
+  $('#engine-dot').className = 'w-2 h-2 rounded-full pulse-dot ' + (e.lastError ? 'bg-red-500' : e.autoMonitoring ? 'bg-emerald-400' : 'bg-amber-400');
+  $('#engine-label').textContent = e.lastError ? 'Error' : e.autoMonitoring ? `Active • every ${e.intervalMinutes} min` : 'Manual only';
+  $('#last-refresh').textContent = state.lastRefresh ? state.lastRefresh.toLocaleTimeString('th-TH') : '—';
+  const amt = $('#auto-monitor-toggle');
+  amt.classList.toggle('on', !!e.autoMonitoring);
+  amt.disabled = !d.user.isAdmin;
+  amt.title = d.user.isAdmin ? 'Turn the scheduled monitoring trigger on/off' : 'Only admins can change automatic monitoring';
+  $('#auto-refresh-toggle').classList.toggle('on', state.autoRefresh);
+  const warn = $('#engine-warning');
+  const msgs = [];
+  if (e.lastError) msgs.push(`Last monitoring run failed at ${fmtTime(e.lastError.at)}: ${esc(e.lastError.message)}`);
+  if (e.triggerCount > 1) msgs.push(`${e.triggerCount} monitoring triggers found. An admin should press "Install trigger" once to clean up duplicates.`);
+  if (!e.lastRun) msgs.push('No monitoring run has completed yet. Press Refresh All to run the first check.');
+  warn.innerHTML = msgs.join('<br>'); warn.classList.toggle('hidden', !msgs.length);
+  $('#admin-tab-btn').classList.toggle('hidden', !d.user.isAdmin);
+  $('#user-email').textContent = d.user.email || 'anonymous';
+  $('#user-role').textContent = d.user.isAdmin ? 'Admin' : 'Viewer';
+  $('#app-version').textContent = 'v' + d.app.version;
+}
+
+// ----------------------------------------------------------------- summary
+function renderSummary() {
+  const el = $('#summary');
+  if (state.loading && !state.data) {
+    el.innerHTML = Array.from({ length: 8 }, () => '<div class="glass rounded-2xl p-4 h-[104px]"><div class="skeleton h-3 w-20 mb-4"></div><div class="skeleton h-7 w-14"></div></div>').join('');
+    return;
+  }
+  const s = state.data.summary;
+  const cards = [
+    ['Total Systems', s.total, 'server', 'text-indigo-300', s.disabled ? s.disabled + ' disabled' : 'monitored', ''],
+    ['Online', s.online, 'check-circle-2', 'text-emerald-300', 'responding normally', 'ONLINE'],
+    ['Offline', s.offline, 'wifi-off', 'text-red-300', 'unreachable / timeout', 'OFFLINE'],
+    ['Error', s.error, 'alert-octagon', 'text-orange-300', 'unexpected response', 'ERROR'],
+    ['Restricted', s.restricted, 'lock', 'text-amber-300', 'sign-in required', 'ACCESS_RESTRICTED'],
+    ['Unknown', s.unknown, 'help-circle', 'text-slate-300', s.total - s.checked > 0 ? (s.total - s.checked) + ' not checked yet' : 'undetermined', 'UNKNOWN'],
+    ['Avg Response', fmtMs(s.avgResponseMs), 'timer', 'text-cyan-300', 'latest checks', ''],
+    ['Availability 24h', fmtPct(s.availability24h), 'gauge', 'text-violet-300', s.checks24h ? s.checks24h + ' checks • verified ' + fmtPct(s.healthy24h) : 'no data yet', '']
+  ];
+  el.innerHTML = cards.map(([label, value, icon, color, sub, filter]) => `
+    <button ${filter ? `data-status-filter="${filter}"` : ''} class="glass glass-hover rounded-2xl p-4 text-left fade-in ${filter ? 'cursor-pointer' : 'cursor-default'}">
+      <div class="flex items-center justify-between mb-2"><span class="text-[11px] uppercase tracking-wider text-slate-400">${esc(label)}</span><i data-lucide="${icon}" class="w-4 h-4 ${color}"></i></div>
+      <div class="text-2xl font-bold ${color} tabular-nums">${esc(value)}</div>
+      <div class="text-[11px] text-slate-500 mt-1 truncate">${esc(sub)}</div>
+    </button>`).join('');
+  $$('[data-status-filter]').forEach((b) => b.addEventListener('click', () => {
+    const f = $('#filter-status'); f.value = f.value === b.dataset.statusFilter ? '' : b.dataset.statusFilter; renderCards();
+  }));
+}
+
+// ----------------------------------------------------------------- cards
+function filteredSystems() {
+  const q = $('#search').value.trim().toLowerCase();
+  const cat = $('#filter-category').value; const st = $('#filter-status').value; const sort = $('#sort').value;
+  let list = (state.data?.systems || []).slice();
+  if (q) list = list.filter((s) => [s.name, s.description, s.category, s.url].join(' ').toLowerCase().includes(q));
+  if (cat) list = list.filter((s) => s.category === cat);
+  if (st) list = list.filter((s) => s.status === st);
+  const rt = (s) => s.responseTime == null ? Infinity : s.responseTime;
+  const cmp = {
+    name: (a, b) => a.name.localeCompare(b.name),
+    status: (a, b) => meta(a.status).rank - meta(b.status).rank || a.name.localeCompare(b.name),
+    'rt-asc': (a, b) => rt(a) - rt(b),
+    'rt-desc': (a, b) => (b.responseTime ?? -1) - (a.responseTime ?? -1),
+    checked: (a, b) => new Date(b.lastChecked || 0) - new Date(a.lastChecked || 0)
+  }[sort];
+  return list.sort(cmp);
+}
+function renderCards() {
+  const el = $('#cards');
+  if (state.loading && !state.data) {
+    el.innerHTML = Array.from({ length: 6 }, () => `<div class="glass rounded-2xl p-5 h-64"><div class="skeleton h-4 w-40 mb-3"></div><div class="skeleton h-3 w-56 mb-6"></div><div class="grid grid-cols-2 gap-3">${'<div class="skeleton h-10"></div>'.repeat(4)}</div><div class="skeleton h-9 mt-6"></div></div>`).join('');
+    return;
+  }
+  const list = filteredSystems();
+  if (!state.data.systems.length) {
+    el.innerHTML = `<div class="glass rounded-2xl p-10 text-center md:col-span-2 2xl:col-span-3"><i data-lucide="server-off" class="w-10 h-10 mx-auto text-slate-500 mb-3"></i>
+      <p class="text-slate-300 font-medium">No systems registered</p><p class="text-sm text-slate-500 mt-1">${state.data.user.isAdmin ? 'Add a system in Admin → Systems, or run setupPortal() once from the editor.' : 'Ask an administrator to register systems.'}</p></div>`;
+    icons(); return;
+  }
+  if (!list.length) {
+    el.innerHTML = `<div class="glass rounded-2xl p-10 text-center md:col-span-2 2xl:col-span-3"><i data-lucide="search-x" class="w-10 h-10 mx-auto text-slate-500 mb-3"></i>
+      <p class="text-slate-300 font-medium">No systems match your filters</p><button id="clear-filters" class="btn btn-ghost mt-4">Clear filters</button></div>`;
+    $('#clear-filters').onclick = () => { $('#search').value = ''; $('#filter-category').value = ''; $('#filter-status').value = ''; renderCards(); };
+    icons(); return;
+  }
+  el.innerHTML = list.map((s) => {
+    const m = meta(s.status); const busy = state.busy.has(s.id) || state.refreshingAll;
+    return `<article class="glass glass-hover rounded-2xl p-5 flex flex-col fade-in ${s.enabled ? '' : 'opacity-60'}">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 mb-1"><span class="text-[10px] uppercase tracking-widest text-indigo-300/90 font-semibold">${esc(s.category)}</span>
+            ${s.enabled ? '' : '<span class="text-[10px] px-1.5 rounded bg-slate-700 text-slate-300">DISABLED</span>'}
+            ${s.healthVerified ? '<span class="text-[10px] px-1.5 rounded bg-cyan-500/15 text-cyan-300" title="Verified by health check endpoint">✓ VERIFIED</span>' : ''}</div>
+          <h3 class="font-semibold text-white truncate" title="${esc(s.name)}">${esc(s.name)}</h3>
+          <p class="text-sm text-slate-400 line-clamp-2">${esc(s.description)}</p>
+        </div>
+        <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold ${m.chip} ${m.text}">
+          <span class="w-2 h-2 rounded-full ${m.dot} ${s.status === 'ONLINE' ? 'pulse-dot' : ''}"></span>${esc(m.label)}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mt-4 text-xs">
+        <div class="rounded-xl bg-slate-900/50 p-2.5"><div class="text-slate-500">HTTP Code</div><div class="font-semibold text-slate-200 tabular-nums">${esc(s.httpCode ?? '—')}</div></div>
+        <div class="rounded-xl bg-slate-900/50 p-2.5"><div class="text-slate-500">Response Time</div><div class="font-semibold tabular-nums ${s.responseTime > 8000 ? 'text-amber-300' : 'text-slate-200'}">${esc(fmtMs(s.responseTime))}</div></div>
+        <div class="rounded-xl bg-slate-900/50 p-2.5"><div class="text-slate-500">Last Checked</div><div class="font-medium text-slate-200" title="${esc(fmtTime(s.lastChecked))}">${esc(ago(s.lastChecked))}</div></div>
+        <div class="rounded-xl bg-slate-900/50 p-2.5"><div class="text-slate-500">Last Successful</div><div class="font-medium text-slate-200" title="${esc(fmtTime(s.lastSuccess))}">${esc(ago(s.lastSuccess))}</div></div>
+      </div>
+      <div class="mt-3 text-xs min-h-[2.5rem] ${s.status === 'ONLINE' ? 'text-slate-500' : m.text}">
+        ${s.status === 'ONLINE' ? esc(s.detail) : `<span class="text-slate-500">Latest error:</span> ${esc(s.lastError || s.detail || '—')}`}
+      </div>
+      <div class="flex gap-2 mt-auto pt-4">
+        <a href="${safeHref(s.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost flex-1 justify-center"><i data-lucide="external-link" class="w-4 h-4"></i>Open</a>
+        <button data-check="${esc(s.id)}" class="btn btn-ghost flex-1 justify-center" ${busy ? 'disabled' : ''}><i data-lucide="refresh-cw" class="w-4 h-4 ${state.busy.has(s.id) ? 'animate-spin' : ''}"></i>${state.busy.has(s.id) ? 'Checking…' : 'Check'}</button>
+        <button data-details="${esc(s.id)}" class="btn btn-ghost flex-1 justify-center"><i data-lucide="info" class="w-4 h-4"></i>Details</button>
+      </div>
+    </article>`;
+  }).join('');
+  $$('[data-check]').forEach((b) => b.addEventListener('click', () => checkOne(b.dataset.check)));
+  $$('[data-details]').forEach((b) => b.addEventListener('click', () => openDetails(b.dataset.details)));
+  icons();
+}
+function renderFilters() {
+  const cats = Array.from(new Set((state.data?.systems || []).map((s) => s.category))).sort();
+  const sel = $('#filter-category'); const cur = sel.value;
+  sel.innerHTML = '<option value="">All categories</option>' + cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  sel.value = cats.includes(cur) ? cur : '';
+  const as = $('#analytics-system'); const curA = as.value;
+  as.innerHTML = '<option value="">All systems</option>' + (state.data?.systems || []).map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  as.value = curA;
+}
+
+// ----------------------------------------------------------------- data loading
+async function loadDashboard(silent) {
+  try {
+    const d = await api('getDashboardData');
+    state.data = d; state.loading = false; state.lastRefresh = new Date();
+    renderHeader(); renderSummary(); renderFilters(); renderCards(); scheduleAutoRefresh();
+  } catch (e) {
+    state.loading = false;
+    if (!state.data) {
+      $('#summary').innerHTML = '';
+      $('#cards').innerHTML = `<div class="glass rounded-2xl p-10 text-center md:col-span-2 2xl:col-span-3 border-red-500/30">
+        <i data-lucide="alert-triangle" class="w-10 h-10 mx-auto text-red-400 mb-3"></i><p class="text-red-200 font-medium">Could not load monitoring data</p>
+        <p class="text-sm text-slate-400 mt-1">${esc(e.message)}</p><button id="retry-load" class="btn btn-ghost mt-4"><i data-lucide="rotate-ccw" class="w-4 h-4"></i>Retry</button></div>`;
+      $('#retry-load').onclick = () => { state.loading = true; renderSummary(); renderCards(); loadDashboard(); };
+      icons();
+    } else if (!silent) toast('error', e.message);
+  }
+}
+async function refreshAll() {
+  if (state.refreshingAll) return;
+  state.refreshingAll = true; const btn = $('#refresh-all');
+  btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>Checking…'; icons(); renderCards();
+  try {
+    const r = await api('refreshAllSystems');
+    toast('success', `Checked ${r.checked} systems in ${(r.durationMs / 1000).toFixed(1)} s`);
+  } catch (e) { toast('info', e.message); }
+  state.refreshingAll = false; btn.disabled = false; btn.innerHTML = '<i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh All';
+  await loadDashboard();
+}
+async function checkOne(id) {
+  state.busy.add(id); renderCards();
+  try {
+    const r = await api('checkSystemNow', id);
+    toast(r.status === 'ONLINE' ? 'success' : r.status === 'ACCESS_RESTRICTED' || r.status === 'UNKNOWN' ? 'info' : 'error', `${r.name}: ${meta(r.status).label}`);
+  } catch (e) { toast('warning', e.message); }
+  state.busy.delete(id); await loadDashboard(true);
+}
+function scheduleAutoRefresh() {
+  clearTimeout(state.refreshTimer);
+  if (!state.autoRefresh || !state.data) return;
+  const sec = Math.max(15, state.data.refreshSeconds || 60);
+  state.refreshTimer = setTimeout(() => { if (!document.hidden) loadDashboard(true); else scheduleAutoRefresh(); }, sec * 1000);
+}
+
+// ----------------------------------------------------------------- details modal
+function openModal(title, html) { $('#modal-title').textContent = title; $('#modal-body').innerHTML = html; $('#modal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; icons(); }
+function closeModal() { $('#modal').classList.add('hidden'); document.body.style.overflow = ''; destroyChart('detail'); }
+async function openDetails(id) {
+  const s = state.data.systems.find((x) => x.id === id); if (!s) return;
+  openModal(s.name, '<div class="space-y-3"><div class="skeleton h-24"></div><div class="skeleton h-56"></div><div class="skeleton h-40"></div></div>');
+  try {
+    const d = await api('getSystemDetails', id);
+    const x = d.system; const m = meta(x.status); const st = d.stats;
+    const rows = d.history.map((h) => `<tr><td class="whitespace-nowrap text-slate-400">${esc(fmtTime(h.timestamp))}</td><td><span class="${meta(h.status).text}">${esc(meta(h.status).label)}</span></td>
+      <td class="tabular-nums">${esc(h.httpCode ?? '—')}</td><td class="tabular-nums">${esc(fmtMs(h.responseTime))}</td><td class="text-slate-400">${esc(h.checkMethod)}</td><td class="text-slate-400 max-w-xs break-words">${esc(h.errorMessage)}</td></tr>`).join('');
+    const incidents = d.incidents.map((i) => `<li class="flex justify-between gap-3 py-1.5 border-b border-slate-800/60"><span><span class="${meta(i.status).text}">${esc(meta(i.status).label)}</span> <span class="text-slate-400">${esc(fmtTime(i.start))}</span></span>
+      <span class="text-slate-300">${i.ongoing ? '<b class="text-red-300">ongoing</b>' : esc(i.durationMinutes + ' min')}</span></li>`).join('');
+    $('#modal-body').innerHTML = `
+      <div class="grid sm:grid-cols-2 gap-4 mb-5 text-sm">
+        <div class="space-y-1.5">
+          <div><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold ${m.chip} ${m.text}"><span class="w-2 h-2 rounded-full ${m.dot}"></span>${esc(m.label)}</span>
+            ${x.healthVerified ? '<span class="ml-2 text-xs text-cyan-300">✓ verified by health check</span>' : ''}</div>
+          <p class="text-slate-400">${esc(x.description)}</p>
+          <p class="text-xs text-slate-500 break-all">${esc(x.url)}</p>
+          <p class="text-xs text-slate-400">${esc(x.detail)}</p>
+        </div>
+        <dl class="grid grid-cols-2 gap-2 text-xs">
+          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">Status since</dt><dd class="text-slate-200">${esc(fmtTime(x.statusSince))}</dd></div>
+          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">Last checked</dt><dd class="text-slate-200">${esc(fmtTime(x.lastChecked))}</dd></div>
+          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">Last successful</dt><dd class="text-slate-200">${esc(fmtTime(x.lastSuccess))}</dd></div>
+          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">Consecutive failures</dt><dd class="text-slate-200">${esc(x.consecutiveFailures)}</dd></div>
+          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">Interval / Timeout</dt><dd class="text-slate-200">${esc(x.checkIntervalMinutes)} min / ${esc(fmtMs(x.timeoutMs))}</dd></div>
+          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">Health check</dt><dd class="text-slate-200">${x.hasHealthCheck ? 'Configured' : 'Not configured'}</dd></div>
+        </dl>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5 text-center">
+        ${[['Availability 7d', fmtPct(st.availability)], ['Verified healthy', fmtPct(st.healthy)], ['Avg response', fmtMs(st.avgResponseMs)], ['Checks 7d', st.checks]].map(([l, v]) =>
+          `<div class="rounded-xl bg-slate-900/60 p-3"><div class="text-[11px] text-slate-500">${l}</div><div class="text-lg font-semibold text-white tabular-nums">${esc(v)}</div></div>`).join('')}
+      </div>
+      <div class="rounded-xl bg-slate-900/40 p-3 mb-5 h-56">${d.series.length ? '<canvas id="detail-chart"></canvas>' : '<div class="h-full flex items-center justify-center text-sm text-slate-500">No checks recorded in the last 7 days</div>'}</div>
+      ${incidents ? `<h4 class="text-sm font-semibold text-slate-200 mb-2">Incidents (7 days)</h4><ul class="text-xs mb-5">${incidents}</ul>` : ''}
+      <h4 class="text-sm font-semibold text-slate-200 mb-2">Recent checks</h4>
+      <div class="scroll-x scroll-y rounded-xl border border-slate-800">${rows ? `<table class="data w-full"><thead><tr><th>Time</th><th>Status</th><th>HTTP</th><th>Response</th><th>Method</th><th>Message</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="p-4 text-sm text-slate-500">No history yet.</p>'}</div>
+      <div class="flex flex-wrap gap-2 mt-5">
+        <a href="${safeHref(x.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><i data-lucide="external-link" class="w-4 h-4"></i>Open Website</a>
+        <button id="detail-check" class="btn btn-ghost"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Check Again</button>
+      </div>`;
+    $('#detail-check').onclick = async () => { closeModal(); await checkOne(id); };
+    if (d.series.length) lineChart('detail', 'detail-chart', d.series.map((p) => p.label), [
+      { label: 'Availability %', data: d.series.map((p) => p.availability), borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,.15)', fill: true, yAxisID: 'y' },
+      { label: 'Avg response (ms)', data: d.series.map((p) => p.avgResponseMs), borderColor: '#22d3ee', yAxisID: 'y1' }
+    ], true);
+    icons();
+  } catch (e) {
+    $('#modal-body').innerHTML = `<p class="text-red-300">${esc(e.message)}</p>`;
+  }
+}
+
+// ----------------------------------------------------------------- charts
+function destroyChart(key) { if (state.charts[key]) { state.charts[key].destroy(); delete state.charts[key]; } }
+function chartDefaults() {
+  if (!window.Chart) return false;
+  Chart.defaults.color = '#94a3b8'; Chart.defaults.borderColor = 'rgba(148,163,184,.1)';
+  Chart.defaults.font.family = 'Inter, Prompt, sans-serif'; return true;
+}
+function lineChart(key, canvasId, labels, datasets, dualAxis) {
+  destroyChart(key); if (!chartDefaults()) return;
+  datasets.forEach((d) => { d.tension = .3; d.pointRadius = labels.length > 60 ? 0 : 2; d.borderWidth = 2; d.spanGaps = true; });
+  const scales = { x: { ticks: { maxTicksLimit: 10, maxRotation: 0 } }, y: { min: 0, max: dualAxis ? 100 : undefined, ticks: { callback: (v) => dualAxis ? v + '%' : v } } };
+  if (dualAxis) scales.y1 = { position: 'right', min: 0, grid: { drawOnChartArea: false }, ticks: { callback: (v) => v + ' ms' } };
+  state.charts[key] = new Chart(document.getElementById(canvasId), { type: 'line', data: { labels, datasets },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { labels: { boxWidth: 10 } } }, scales } });
+}
+
+// ----------------------------------------------------------------- analytics
+async function loadAnalytics() {
+  const body = $('#analytics-body');
+  body.innerHTML = `<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">${'<div class="glass rounded-2xl p-4 h-24"><div class="skeleton h-3 w-20 mb-3"></div><div class="skeleton h-7 w-16"></div></div>'.repeat(4)}</div><div class="grid lg:grid-cols-2 gap-4">${'<div class="glass rounded-2xl p-4 h-72"><div class="skeleton h-full"></div></div>'.repeat(2)}</div>`;
+  const params = { range: state.range, systemId: $('#analytics-system').value || '' };
+  if (state.range === 'custom') {
+    params.start = $('#range-start').value; params.end = $('#range-end').value;
+    if (!params.start || !params.end) { body.innerHTML = '<div class="glass rounded-2xl p-8 text-center text-slate-400">Choose a start and end date, then press Apply.</div>'; return; }
+  }
+  try { state.analytics = await api('getAnalytics', params); renderAnalytics(); }
+  catch (e) { body.innerHTML = `<div class="glass rounded-2xl p-8 text-center"><p class="text-red-300">${esc(e.message)}</p><button id="retry-analytics" class="btn btn-ghost mt-3">Retry</button></div>`; $('#retry-analytics').onclick = loadAnalytics; }
+}
+function renderAnalytics() {
+  const a = state.analytics; const o = a.overall; const body = $('#analytics-body');
+  ['trend', 'rt', 'dist', 'sys'].forEach(destroyChart);
+  if (!a.totalChecks) {
+    body.innerHTML = `<div class="glass rounded-2xl p-10 text-center"><i data-lucide="line-chart" class="w-10 h-10 mx-auto text-slate-500 mb-3"></i>
+      <p class="text-slate-300 font-medium">No monitoring data in this period</p><p class="text-sm text-slate-500 mt-1">Data appears after the first monitoring runs are recorded.</p></div>`;
+    icons(); return;
+  }
+  const periodRows = (rows) => rows.slice().reverse().map((r) => `<tr><td class="tabular-nums">${esc(r.label)}</td><td class="tabular-nums">${esc(r.checks)}</td>
+    <td class="tabular-nums ${r.availability != null && r.availability < 99 ? 'text-amber-300' : 'text-emerald-300'}">${esc(fmtPct(r.availability))}</td>
+    <td class="tabular-nums">${esc(fmtPct(r.healthy))}</td><td class="tabular-nums">${esc(fmtPct(r.downtime))}</td><td class="tabular-nums">${esc(fmtMs(r.avgResponseMs))}</td></tr>`).join('');
+  body.innerHTML = `
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-5">
+      ${[['Availability', fmtPct(o.availability), 'text-emerald-300'], ['Verified healthy', fmtPct(o.healthy), 'text-cyan-300'], ['Downtime', fmtPct(o.downtime), 'text-red-300'],
+        ['Avg response', fmtMs(o.avgResponseMs), 'text-indigo-300'], ['Max response', fmtMs(o.maxResponseMs), 'text-violet-300'], ['Checks', o.checks, 'text-slate-200']].map(([l, v, c]) =>
+        `<div class="glass rounded-2xl p-4"><div class="text-[11px] uppercase tracking-wider text-slate-400">${l}</div><div class="text-2xl font-bold tabular-nums ${c} mt-1">${esc(v)}</div></div>`).join('')}
+    </div>
+    <div class="grid xl:grid-cols-3 gap-4 mb-5">
+      <div class="glass rounded-2xl p-4 xl:col-span-2"><h3 class="text-sm font-semibold text-slate-200 mb-3">Availability trend (${a.bucket === 'hour' ? 'hourly' : 'daily'})</h3><div class="h-64"><canvas id="c-trend"></canvas></div></div>
+      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">Status distribution</h3><div class="h-64"><canvas id="c-dist"></canvas></div></div>
+    </div>
+    <div class="grid xl:grid-cols-2 gap-4 mb-5">
+      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">Response time trend</h3><div class="h-64"><canvas id="c-rt"></canvas></div></div>
+      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">Availability by system</h3><div class="h-64"><canvas id="c-sys"></canvas></div></div>
+    </div>
+    <div class="glass rounded-2xl p-4 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="text-sm font-semibold text-slate-200">Availability by period</h3>
+        <div class="flex gap-1" id="period-tabs">${['daily', 'weekly', 'monthly'].map((p, i) => `<button data-period="${p}" class="btn btn-ghost !py-1 !px-2.5 text-xs ${i === 0 ? 'tab-active' : ''}">${p[0].toUpperCase() + p.slice(1)}</button>`).join('')}</div></div>
+      <div class="scroll-x scroll-y"><table class="data w-full"><thead><tr><th>Period</th><th>Checks</th><th>Availability</th><th>Verified</th><th>Downtime</th><th>Avg response</th></tr></thead><tbody id="period-body">${periodRows(a.daily)}</tbody></table></div>
+    </div>
+    <div class="glass rounded-2xl p-4 mb-5">
+      <h3 class="text-sm font-semibold text-slate-200 mb-3">Status history (latest checks per system)</h3>
+      <div class="space-y-2">${a.systems.map((s) => `<div class="flex items-center gap-3"><div class="w-44 shrink-0 text-xs text-slate-300 truncate" title="${esc(s.name)}">${esc(s.name)}</div>
+        <div class="flex-1 flex gap-[2px] h-5 overflow-hidden">${(a.statusHistory[s.systemId] || []).map((h) => `<span class="flex-1 min-w-[2px] rounded-sm" style="background:${meta(h.s).hex}" title="${esc(fmtTime(h.t) + ' • ' + meta(h.s).label + ' • ' + fmtMs(h.ms))}"></span>`).join('')}</div>
+        <div class="w-16 text-right text-xs tabular-nums text-slate-400">${esc(fmtPct(s.availability))}</div></div>`).join('')}</div>
+    </div>
+    <div class="grid xl:grid-cols-2 gap-4 mb-5">
+      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">Incident history</h3>
+        <div class="scroll-x scroll-y">${a.incidents.length ? `<table class="data w-full"><thead><tr><th>System</th><th>Status</th><th>Start</th><th>Duration</th></tr></thead><tbody>${a.incidents.map((i) => `<tr>
+          <td>${esc(i.name)}</td><td class="${meta(i.status).text}">${esc(meta(i.status).label)}</td><td class="whitespace-nowrap text-slate-400">${esc(fmtTime(i.start))}</td>
+          <td>${i.ongoing ? '<span class="text-red-300 font-semibold">Ongoing</span> • ' : ''}${esc(i.durationMinutes)} min</td></tr>`).join('')}</tbody></table>` : '<p class="text-sm text-slate-500 py-6 text-center">No incidents recorded 🎉</p>'}</div></div>
+      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">Recent errors</h3>
+        <div class="scroll-x scroll-y">${a.recentErrors.length ? `<table class="data w-full"><thead><tr><th>Time</th><th>System</th><th>Status</th><th>Message</th></tr></thead><tbody>${a.recentErrors.map((r) => `<tr>
+          <td class="whitespace-nowrap text-slate-400">${esc(fmtTime(r.timestamp))}</td><td>${esc(r.systemName)}</td><td class="${meta(r.status).text}">${esc(meta(r.status).label)}${r.httpCode ? ' ' + esc(r.httpCode) : ''}</td>
+          <td class="text-slate-400 break-words max-w-xs">${esc(r.errorMessage)}</td></tr>`).join('')}</tbody></table>` : '<p class="text-sm text-slate-500 py-6 text-center">No errors in this period</p>'}</div></div>
+    </div>
+    <div class="glass rounded-2xl p-4 text-xs text-slate-400 leading-relaxed"><b class="text-slate-300">How these numbers are calculated.</b> ${esc(a.methodology)}
+      Period: ${esc(fmtTime(a.start))} – ${esc(fmtTime(a.end))}.</div>`;
+
+  lineChart('trend', 'c-trend', a.series.map((p) => p.label), [
+    { label: 'Availability %', data: a.series.map((p) => p.availability), borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,.12)', fill: true },
+    { label: 'Verified healthy %', data: a.series.map((p) => p.healthy), borderColor: '#22d3ee', borderDash: [4, 4] }
+  ], false);
+  if (state.charts.trend) { state.charts.trend.options.scales.y.max = 100; state.charts.trend.options.scales.y.ticks.callback = (v) => v + '%'; state.charts.trend.update(); }
+  lineChart('rt', 'c-rt', a.series.map((p) => p.label), [
+    { label: 'Avg response (ms)', data: a.series.map((p) => p.avgResponseMs), borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,.15)', fill: true }
+  ], false);
+  if (chartDefaults()) {
+    const order = ['ONLINE', 'ACCESS_RESTRICTED', 'UNKNOWN', 'ERROR', 'OFFLINE'];
+    state.charts.dist = new Chart($('#c-dist'), { type: 'doughnut', data: { labels: order.map((k) => STATUS_META[k].label),
+      datasets: [{ data: order.map((k) => o.counts[k]), backgroundColor: order.map((k) => STATUS_META[k].hex), borderColor: '#0b1122', borderWidth: 2 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } } } });
+    state.charts.sys = new Chart($('#c-sys'), { type: 'bar', data: { labels: a.systems.map((s) => s.name),
+      datasets: [{ label: 'Availability %', data: a.systems.map((s) => s.availability), backgroundColor: a.systems.map((s) => s.availability == null ? '#64748b' : s.availability >= 99 ? '#34d399' : s.availability >= 95 ? '#fbbf24' : '#ef4444'), borderRadius: 6 }] },
+      options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { min: 0, max: 100, ticks: { callback: (v) => v + '%' } } } } });
+  }
+  $$('#period-tabs [data-period]').forEach((b) => b.addEventListener('click', () => {
+    $$('#period-tabs [data-period]').forEach((x) => x.classList.toggle('tab-active', x === b));
+    $('#period-body').innerHTML = periodRows(a[b.dataset.period]);
+  }));
+  icons();
+}
+
+// ----------------------------------------------------------------- admin
+async function loadAdmin() {
+  $('#admin-body').innerHTML = '<div class="glass rounded-2xl p-6"><div class="skeleton h-6 w-48 mb-4"></div><div class="skeleton h-64"></div></div>';
+  try { state.admin = await api('adminGetConfig'); renderAdmin(); }
+  catch (e) { $('#admin-body').innerHTML = `<div class="glass rounded-2xl p-8 text-center text-red-300">${esc(e.message)}</div>`; }
+}
+function renderAdmin() {
+  ({ systems: renderAdminSystems, settings: renderAdminSettings, alerts: renderAdminAlerts, logs: renderAdminLogs })[state.adminTab]();
+  icons();
+}
+function renderAdminSystems() {
+  const c = state.admin;
+  $('#admin-body').innerHTML = `<div class="glass rounded-2xl p-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h3 class="font-semibold text-white">Managed systems</h3><p class="text-xs text-slate-500">Stored in the <b>Systems</b> sheet. Allowed hosts: ${esc(c.settings.allowedUrlHosts)}</p></div>
+      <button id="add-system" class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>Add system</button></div>
+    <div class="scroll-x"><table class="data w-full"><thead><tr><th>Name</th><th>Category</th><th>Monitoring</th><th>Interval</th><th>Timeout</th><th>Health check</th><th class="text-right">Actions</th></tr></thead><tbody>
+    ${c.systems.map((s) => `<tr><td><div class="font-medium text-slate-100">${esc(s.name)}</div><div class="text-[11px] text-slate-500 break-all max-w-md">${esc(s.url)}</div></td>
+      <td>${esc(s.category)}</td>
+      <td><button data-toggle-sys="${esc(s.id)}" data-on="${s.enabled}" class="toggle ${s.enabled ? 'on' : ''}" aria-label="Enable monitoring"></button></td>
+      <td class="tabular-nums">${esc(s.checkIntervalMinutes)} min</td><td class="tabular-nums">${esc(fmtMs(s.timeoutMs))}</td>
+      <td>${s.healthCheckUrl ? '<span class="text-cyan-300">Yes</span>' : '<span class="text-slate-500">No</span>'}</td>
+      <td class="text-right whitespace-nowrap"><button data-edit-sys="${esc(s.id)}" class="btn btn-ghost !py-1 !px-2"><i data-lucide="pencil" class="w-3.5 h-3.5"></i>Edit</button>
+        <button data-del-sys="${esc(s.id)}" class="btn btn-danger !py-1 !px-2"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>Delete</button></td></tr>`).join('') || '<tr><td colspan="7" class="text-center text-slate-500 py-8">No systems registered.</td></tr>'}
+    </tbody></table></div></div>`;
+  $('#add-system').onclick = () => systemForm(null);
+  $$('[data-edit-sys]').forEach((b) => b.onclick = () => systemForm(c.systems.find((s) => s.id === b.dataset.editSys)));
+  $$('[data-del-sys]').forEach((b) => b.onclick = async () => {
+    const s = c.systems.find((x) => x.id === b.dataset.delSys);
+    if (!await confirmBox('Delete system?', `"${s.name}" will be removed from monitoring. Its history stays in Monitoring Logs. This cannot be undone.`, 'Delete', true)) return;
+    try { await api('adminDeleteSystem', s.id); toast('success', 'System deleted'); await loadAdmin(); loadDashboard(true); } catch (e) { toast('error', e.message); }
+  });
+  $$('[data-toggle-sys]').forEach((b) => b.onclick = async () => {
+    const on = b.dataset.on !== 'true'; b.disabled = true;
+    if (!on && !await confirmBox('Disable monitoring?', 'This system will no longer be checked or alerted on.', 'Disable', true)) { b.disabled = false; return; }
+    try { await api('adminSetSystemEnabled', b.dataset.toggleSys, on); toast('success', on ? 'Monitoring enabled' : 'Monitoring disabled'); await loadAdmin(); loadDashboard(true); }
+    catch (e) { toast('error', e.message); b.disabled = false; }
+  });
+}
+async function systemForm(s) {
+  const c = state.admin; const v = s || { name: '', url: '', description: '', category: 'Operations', enabled: true,
+    checkIntervalMinutes: c.settings.defaultCheckIntervalMinutes, timeoutMs: c.settings.defaultTimeoutMs, healthCheckUrl: '' };
+  const r = await Swal.fire({
+    title: s ? 'Edit system' : 'Add system', width: 640, showCancelButton: true, confirmButtonText: s ? 'Save changes' : 'Add system', confirmButtonColor: '#6366f1', cancelButtonColor: '#334155',
+    html: `<div class="grid gap-3 text-sm">
+      <label>Name *<input id="f-name" class="field mt-1" maxlength="120" value="${esc(v.name)}"></label>
+      <label>URL * <span class="text-xs text-slate-500">(https, allowed hosts only)</span><input id="f-url" class="field mt-1" value="${esc(v.url)}" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <label>Description<input id="f-desc" class="field mt-1" maxlength="500" value="${esc(v.description)}"></label>
+      <div class="grid grid-cols-2 gap-3">
+        <label>Category<input id="f-cat" class="field mt-1" list="cat-list" maxlength="60" value="${esc(v.category)}"><datalist id="cat-list">${c.categories.map((x) => `<option value="${esc(x)}">`).join('')}</datalist></label>
+        <label class="flex items-end gap-2 pb-2"><input id="f-enabled" type="checkbox" ${v.enabled ? 'checked' : ''} class="w-4 h-4"> Monitoring enabled</label>
+        <label>Check interval (min)<input id="f-int" type="number" min="1" max="1440" class="field mt-1" value="${esc(v.checkIntervalMinutes)}"></label>
+        <label>Timeout (ms)<input id="f-to" type="number" min="1000" max="60000" step="500" class="field mt-1" value="${esc(v.timeoutMs)}"></label>
+      </div>
+      <label>Health check URL <span class="text-xs text-slate-500">(optional, public endpoint returning "OK" or {"status":"ok"})</span><input id="f-health" class="field mt-1" value="${esc(v.healthCheckUrl)}"></label>
+      <p class="text-xs text-slate-500">The check interval is applied on top of the trigger frequency (${esc(c.settings.monitoringIntervalMinutes)} min), so the effective interval is never shorter than the trigger.</p></div>`,
+    focusConfirm: false,
+    preConfirm: async () => {
+      const input = { id: s ? s.id : '', name: $('#f-name').value.trim(), url: $('#f-url').value.trim(), description: $('#f-desc').value.trim(),
+        category: $('#f-cat').value.trim(), enabled: $('#f-enabled').checked, checkIntervalMinutes: $('#f-int').value, timeoutMs: $('#f-to').value, healthCheckUrl: $('#f-health').value.trim() };
+      if (!input.name || !input.url) { Swal.showValidationMessage('Name and URL are required'); return false; }
+      try { return await api('adminSaveSystem', input); } catch (e) { Swal.showValidationMessage(e.message); return false; }
+    }
+  });
+  if (r.isConfirmed) { toast('success', s ? 'System updated' : 'System added'); await loadAdmin(); loadDashboard(true); }
+}
+function settingField(key) {
+  const c = state.admin; const m = c.settingsMeta[key]; const v = c.settings[key];
+  let input;
+  if (m.type === 'bool') input = `<button type="button" data-setting="${key}" data-type="bool" data-on="${v}" class="toggle ${v ? 'on' : ''}"></button>`;
+  else if (m.type === 'enum') input = `<select data-setting="${key}" class="field">${m.options.map((o) => `<option value="${o}" ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+  else if (m.type === 'int') input = `<input data-setting="${key}" type="number" min="${m.min}" max="${m.max}" value="${esc(v)}" class="field">`;
+  else input = `<textarea data-setting="${key}" rows="2" class="field">${esc(v)}</textarea>`;
+  return `<div class="grid sm:grid-cols-[1fr_minmax(0,18rem)] gap-2 sm:gap-6 items-center py-3 border-b border-slate-800/60">
+    <div><div class="text-sm font-medium text-slate-200">${esc(key)}</div><div class="text-xs text-slate-500">${esc(m.description)}</div></div><div>${input}</div></div>`;
+}
+function bindSettingsForm(keys, btnId) {
+  $$('[data-type="bool"]').forEach((b) => b.onclick = () => { const on = b.dataset.on !== 'true'; b.dataset.on = on; b.classList.toggle('on', on); });
+  $('#' + btnId).onclick = async () => {
+    const values = {};
+    keys.forEach((k) => { const el = document.querySelector(`[data-setting="${k}"]`); values[k] = el.dataset.type === 'bool' ? el.dataset.on === 'true' : el.value; });
+    const btn = $('#' + btnId); btn.disabled = true;
+    try { const r = await api('adminSaveSettings', values); toast('success', 'Settings saved' + (r.triggerReinstalled ? ` • trigger now every ${r.triggerReinstalled.everyMinutes} min` : '')); await loadAdmin(); loadDashboard(true); }
+    catch (e) { toast('error', e.message); btn.disabled = false; }
+  };
+}
+function renderAdminSettings() {
+  const c = state.admin; const e = c.engine;
+  const keys = ['monitoringIntervalMinutes', 'defaultCheckIntervalMinutes', 'defaultTimeoutMs', 'dashboardAutoRefreshSeconds', 'logRetentionDays', 'allowedUrlHosts'];
+  $('#admin-body').innerHTML = `<div class="grid xl:grid-cols-3 gap-4">
+    <div class="glass rounded-2xl p-5 xl:col-span-2"><h3 class="font-semibold text-white mb-1">Monitoring settings</h3><p class="text-xs text-slate-500 mb-2">Stored in the Settings sheet.</p>
+      ${keys.map(settingField).join('')}<div class="mt-4 flex justify-end"><button id="save-monitoring" class="btn btn-primary"><i data-lucide="save" class="w-4 h-4"></i>Save settings</button></div></div>
+    <div class="glass rounded-2xl p-5 space-y-4">
+      <h3 class="font-semibold text-white">Monitoring engine</h3>
+      <dl class="text-sm space-y-2">
+        <div class="flex justify-between"><dt class="text-slate-400">Automatic monitoring</dt><dd class="${e.autoMonitoring ? 'text-emerald-300' : 'text-amber-300'}">${e.autoMonitoring ? 'On' : 'Off'}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">Trigger frequency</dt><dd>every ${esc(e.intervalMinutes)} min</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">Triggers installed</dt><dd class="${e.triggerCount > 1 ? 'text-red-300' : ''}">${esc(e.triggerCount)}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">Last run</dt><dd>${e.lastRun ? esc(fmtTime(e.lastRun.at)) : '—'}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">Last run duration</dt><dd>${e.lastRun ? esc(fmtMs(e.lastRun.durationMs)) + ' • ' + esc(e.lastRun.checked) + ' checked' : '—'}</dd></div>
+        ${e.lastError ? `<div class="text-xs text-red-300">Last error: ${esc(e.lastError.message)}</div>` : ''}
+      </dl>
+      <div class="grid gap-2">
+        <button id="eng-install" class="btn btn-primary justify-center"><i data-lucide="play" class="w-4 h-4"></i>Install / repair trigger</button>
+        <button id="eng-remove" class="btn btn-danger justify-center"><i data-lucide="square" class="w-4 h-4"></i>Remove triggers</button>
+        <button id="eng-run" class="btn btn-ghost justify-center"><i data-lucide="zap" class="w-4 h-4"></i>Run monitoring now</button>
+        <button id="eng-init" class="btn btn-ghost justify-center"><i data-lucide="database" class="w-4 h-4"></i>Validate database sheets</button>
+        <a href="${safeHref(c.spreadsheetUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost justify-center"><i data-lucide="sheet" class="w-4 h-4"></i>Open database spreadsheet</a>
+      </div>
+      <p class="text-xs text-slate-500">Apps Script time-driven triggers support 1, 5, 10, 15 or 30 minute intervals. Checks are scheduled samples, not real-time.</p>
+    </div></div>`;
+  bindSettingsForm(keys, 'save-monitoring');
+  const run = async (btnId, fn, args, msg, confirmText) => {
+    $('#' + btnId).onclick = async () => {
+      if (confirmText && !await confirmBox('Are you sure?', confirmText, 'Continue', true)) return;
+      const b = $('#' + btnId); b.disabled = true;
+      try { const r = await api(fn, ...args); toast('success', typeof msg === 'function' ? msg(r) : msg); await loadAdmin(); loadDashboard(true); }
+      catch (e) { toast('error', e.message); b.disabled = false; }
+    };
+  };
+  run('eng-install', 'adminSetAutoMonitoring', [true], 'Trigger installed');
+  run('eng-remove', 'adminSetAutoMonitoring', [false], 'Automatic monitoring stopped', 'Automatic monitoring and alerts will stop until a trigger is installed again.');
+  run('eng-run', 'runMonitoringNow', [], (r) => `Checked ${r.checked} systems`);
+  run('eng-init', 'adminInitializeDatabase', [], 'Database sheets validated');
+}
+function renderAdminAlerts() {
+  const c = state.admin; const ch = c.channels;
+  const keys = ['alertsEnabled', 'alertEmailEnabled', 'alertRecipients', 'alertChatEnabled', 'alertLineEnabled', 'alertOnDown', 'alertOnRecovery', 'alertOnRestricted', 'alertOnSlow',
+    'responseTimeThresholdMs', 'repeatedFailureThreshold', 'alertCooldownMinutes'];
+  const pill = (ok, yes, no) => `<span class="text-xs px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">${ok ? yes : no}</span>`;
+  $('#admin-body').innerHTML = `<div class="grid xl:grid-cols-3 gap-4">
+    <div class="glass rounded-2xl p-5 xl:col-span-2"><h3 class="font-semibold text-white mb-1">Alert rules &amp; recipients</h3><p class="text-xs text-slate-500 mb-2">Alerts fire when a condition starts (not every run), respect the cooldown, and are combined into one message per run.</p>
+      ${keys.map(settingField).join('')}<div class="mt-4 flex justify-end"><button id="save-alerts" class="btn btn-primary"><i data-lucide="save" class="w-4 h-4"></i>Save alert settings</button></div></div>
+    <div class="glass rounded-2xl p-5 space-y-4"><h3 class="font-semibold text-white">Channels</h3>
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between items-center"><span>Email (MailApp)</span>${pill(!!c.settings.alertRecipients, 'Recipients set', 'No recipients')}</div>
+        <div class="text-xs text-slate-500 -mt-2">Daily quota remaining: ${esc(ch.emailQuotaRemaining ?? '—')}</div>
+        <div class="flex justify-between items-center"><span>Google Chat webhook</span>${pill(ch.googleChatConfigured, 'Configured', 'Not configured')}</div>
+        <div class="flex justify-between items-center"><span>LINE Messaging API</span>${pill(ch.lineConfigured, 'Configured', 'Not configured')}</div>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">Webhook URLs and tokens are secrets. Set them in <b>Project Settings → Script Properties</b>:
+        <code class="text-cyan-300">GOOGLE_CHAT_WEBHOOK_URL</code>, <code class="text-cyan-300">LINE_CHANNEL_ACCESS_TOKEN</code>, <code class="text-cyan-300">LINE_TARGET_ID</code>. They are never shown in this page.</p>
+      <button id="test-alert" class="btn btn-ghost w-full justify-center"><i data-lucide="send" class="w-4 h-4"></i>Send test alert</button>
+      <div id="test-result" class="text-xs"></div></div></div>`;
+  bindSettingsForm(keys, 'save-alerts');
+  $('#test-alert').onclick = async () => {
+    const b = $('#test-alert'); b.disabled = true;
+    try { const r = await api('adminSendTestAlert');
+      $('#test-result').innerHTML = Object.entries(r).map(([k, v]) => `<div><b>${esc(k)}</b>: <span class="${v === 'sent' ? 'text-emerald-300' : v.startsWith('failed') ? 'text-red-300' : 'text-slate-400'}">${esc(v)}</span></div>`).join('');
+    } catch (e) { toast('error', e.message); }
+    b.disabled = false;
+  };
+}
+function renderAdminLogs() {
+  $('#admin-body').innerHTML = `<div class="grid gap-4">
+    <div class="glass rounded-2xl p-5"><h3 class="font-semibold text-white mb-3">Export monitoring history (CSV)</h3>
+      <div class="flex flex-wrap gap-3 items-end">
+        <label class="text-xs text-slate-400">Range<select id="exp-range" class="field mt-1"><option value="24h">Last 24 hours</option><option value="7d" selected>Last 7 days</option><option value="30d">Last 30 days</option><option value="custom">Custom</option></select></label>
+        <label class="text-xs text-slate-400">From<input id="exp-start" type="date" class="field mt-1"></label>
+        <label class="text-xs text-slate-400">To<input id="exp-end" type="date" class="field mt-1"></label>
+        <label class="text-xs text-slate-400">System<select id="exp-sys" class="field mt-1"><option value="">All systems</option>${state.admin.systems.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></label>
+        <button id="exp-go" class="btn btn-primary"><i data-lucide="download" class="w-4 h-4"></i>Download CSV</button>
+      </div></div>
+    <div class="glass rounded-2xl p-5"><div class="flex flex-wrap gap-3 items-center justify-between mb-3"><h3 class="font-semibold text-white">System logs</h3>
+      <div class="flex gap-2"><select id="log-kind" class="field"><option value="logs">Monitoring Logs</option><option value="events">System Events</option><option value="audit">Audit Log</option></select>
+      <select id="log-limit" class="field"><option>100</option><option selected>200</option><option>500</option><option>1000</option></select>
+      <button id="log-load" class="btn btn-ghost"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Load</button></div></div>
+      <div id="log-table" class="scroll-x scroll-y"></div></div></div>`;
+  const loadLogs = async () => {
+    $('#log-table').innerHTML = '<div class="skeleton h-40"></div>';
+    try { const r = await api('adminGetLogs', $('#log-kind').value, $('#log-limit').value);
+      $('#log-table').innerHTML = r.rows.length ? `<table class="data w-full"><thead><tr>${r.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${r.rows.map((row) =>
+        `<tr>${r.headers.map((h, i) => `<td class="${i === 0 ? 'whitespace-nowrap text-slate-400' : ''} break-words max-w-xs">${esc(i === 0 ? fmtTime(row[h]) : row[h])}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+        : '<p class="text-sm text-slate-500 text-center py-8">No rows yet.</p>';
+    } catch (e) { $('#log-table').innerHTML = `<p class="text-red-300 text-sm">${esc(e.message)}</p>`; }
+  };
+  $('#log-load').onclick = loadLogs; $('#log-kind').onchange = loadLogs; loadLogs();
+  $('#exp-go').onclick = async () => {
+    const params = { range: $('#exp-range').value, start: $('#exp-start').value, end: $('#exp-end').value, systemId: $('#exp-sys').value };
+    if (params.range === 'custom' && (!params.start || !params.end)) { toast('warning', 'Choose start and end dates'); return; }
+    const b = $('#exp-go'); b.disabled = true;
+    try { const r = await api('adminExportCsv', params);
+      const blob = new Blob([r.csv], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = r.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast('success', `Exported ${r.rows} rows`);
+    } catch (e) { toast('error', e.message); }
+    b.disabled = false;
+  };
+}
+
+// ----------------------------------------------------------------- tabs & events
+function switchTab(tab) {
+  if (tab === 'admin' && !state.data?.user?.isAdmin) return;
+  state.tab = tab;
+  $$('.tab-btn').forEach((b) => b.classList.toggle('tab-active', b.dataset.tab === tab));
+  ['dashboard', 'analytics', 'admin'].forEach((t) => $('#tab-' + t).classList.toggle('hidden', t !== tab));
+  if (tab === 'analytics') loadAnalytics();
+  if (tab === 'admin') loadAdmin();
+}
+function bindEvents() {
+  $$('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  $$('.admin-btn').forEach((b) => b.addEventListener('click', () => {
+    state.adminTab = b.dataset.admin; $$('.admin-btn').forEach((x) => x.classList.toggle('tab-active', x === b)); if (state.admin) renderAdmin(); else loadAdmin();
+  }));
+  $$('.range-btn').forEach((b) => b.addEventListener('click', () => {
+    state.range = b.dataset.range; $$('.range-btn').forEach((x) => x.classList.toggle('tab-active', x === b));
+    $('#custom-range').classList.toggle('hidden', state.range !== 'custom'); $('#custom-range').classList.toggle('flex', state.range === 'custom');
+    if (state.range !== 'custom') loadAnalytics();
+  }));
+  $('#apply-range').addEventListener('click', loadAnalytics);
+  $('#analytics-system').addEventListener('change', loadAnalytics);
+  ['#search', '#filter-category', '#filter-status', '#sort'].forEach((s) => $(s).addEventListener(s === '#search' ? 'input' : 'change', renderCards));
+  $('#refresh-all').addEventListener('click', refreshAll);
+  $('#auto-refresh-toggle').addEventListener('click', () => {
+    state.autoRefresh = !state.autoRefresh; localStorage.setItem('ace.autoRefresh', state.autoRefresh ? 'on' : 'off');
+    $('#auto-refresh-toggle').classList.toggle('on', state.autoRefresh); scheduleAutoRefresh();
+    toast('info', state.autoRefresh ? `Auto refresh on (every ${state.data?.refreshSeconds || 60}s)` : 'Auto refresh off');
+  });
+  $('#auto-monitor-toggle').addEventListener('click', async () => {
+    if (!state.data?.user?.isAdmin) return;
+    const turnOn = !state.data.engine.autoMonitoring;
+    if (!turnOn && !await confirmBox('Stop automatic monitoring?', 'Scheduled checks and alerts will stop until it is turned back on.', 'Stop', true)) return;
+    try { state.data.engine = await api('adminSetAutoMonitoring', turnOn); renderHeader(); toast('success', turnOn ? 'Automatic monitoring on' : 'Automatic monitoring off'); }
+    catch (e) { toast('error', e.message); }
+  });
+  $('#modal-close').addEventListener('click', closeModal);
+  $('#modal-backdrop').addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && state.autoRefresh && state.data) loadDashboard(true); });
+  const today = new Date(); const weekAgo = new Date(Date.now() - 7 * 86400000); const iso = (d) => d.toISOString().slice(0, 10);
+  $('#range-start').value = iso(weekAgo); $('#range-end').value = iso(today);
+}
+
+// ----------------------------------------------------------------- boot
+bindEvents(); renderSummary(); renderCards(); tickClock(); setInterval(tickClock, 1000); icons();
+loadDashboard();
+</script>
+</body>
+</html>

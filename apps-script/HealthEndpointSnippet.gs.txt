@@ -1,0 +1,23 @@
+/**
+ * OPTIONAL — paste into each MONITORED app (not into the portal) to give it a
+ * real health check. Deploy that app (or a separate small project) with
+ * access "Anyone" so the monitor can reach it without signing in, then put the
+ * URL  https://script.google.com/macros/s/<DEPLOYMENT_ID>/exec?health=1  into
+ * the system's "Health check URL" in Admin → Systems.
+ *
+ * In the existing doGet(e), add as the FIRST line:
+ *   if (e && e.parameter && e.parameter.health === '1') return healthCheck_();
+ */
+function healthCheck_() {
+  var result = { status: 'ok', checks: {} };
+  try {
+    // Example: verify the app's main spreadsheet can be opened. Replace the ID.
+    // SpreadsheetApp.openById('YOUR_SHEET_ID').getName();
+    result.checks.spreadsheet = 'ok';
+  } catch (err) {
+    result.status = 'fail';
+    result.message = 'Spreadsheet unavailable';   // never return secrets or stack traces
+  }
+  result.time = new Date().toISOString();
+  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+}

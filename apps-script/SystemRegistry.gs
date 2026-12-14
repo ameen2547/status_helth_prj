@@ -118,7 +118,6 @@ var SystemRegistry = {
     if (isNaN(out.timeoutMs)) out.timeoutMs = settings.defaultTimeoutMs;
     if (out.timeoutMs < 1000 || out.timeoutMs > 60000) errors.push('Timeout must be 1000–60000 ms (UrlFetchApp hard limit is ~60 s).');
     // Duplicate URL protection.
-    var self = this;
     this.getAll().forEach(function (s) {
       if (existing && s.id === existing.id) return;
       if (s.url === out.url) errors.push('This URL is already registered as "' + s.name + '".');
