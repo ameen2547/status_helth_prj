@@ -31,31 +31,31 @@ var AlertService = {
     var isUp = REACHABLE_STATUSES.indexOf(next.status) !== -1;
 
     if (isDown && !next.downAlertSent && settings.alertOnDown) {
-      alerts.push(this.make_(sys, EVENT_TYPE.DOWN, '🔴 ' + sys.name + ' is ' + next.status + ': ' + next.detail));
+      alerts.push(this.make_(sys, EVENT_TYPE.DOWN, '🔴 ' + sys.name + ' ใช้งานไม่ได้ (' + next.status + '): ' + next.detail));
       next.downAlertSent = true;
     }
     if (isDown && next.consecutiveFailures === settings.repeatedFailureThreshold) {
       alerts.push(this.make_(sys, EVENT_TYPE.REPEATED_FAILURE,
-        '⚠️ ' + sys.name + ' failed ' + next.consecutiveFailures + ' checks in a row (' + next.status + ').'));
+        '⚠️ ' + sys.name + ' ล้มเหลวติดต่อกัน ' + next.consecutiveFailures + ' ครั้ง (' + next.status + ')'));
     }
     if (isUp && next.downAlertSent) {
       if (settings.alertOnRecovery) {
-        alerts.push(this.make_(sys, EVENT_TYPE.RECOVERED, '🟢 ' + sys.name + ' recovered (' + next.status +
+        alerts.push(this.make_(sys, EVENT_TYPE.RECOVERED, '🟢 ' + sys.name + ' กลับมาใช้งานได้แล้ว (' + next.status +
           (next.responseTime !== null ? ', ' + next.responseTime + ' ms' : '') + ').'));
       }
       next.downAlertSent = false;
     }
     if (next.status === STATUS.ACCESS_RESTRICTED) {
       if (!next.restrictedAlertSent && prevStatus !== STATUS.ACCESS_RESTRICTED && settings.alertOnRestricted) {
-        alerts.push(this.make_(sys, EVENT_TYPE.ACCESS_RESTRICTED, '🟡 ' + sys.name + ' requires sign-in / is restricted: ' + next.detail));
+        alerts.push(this.make_(sys, EVENT_TYPE.ACCESS_RESTRICTED, '🟡 ' + sys.name + ' ต้องล็อกอิน / จำกัดสิทธิ์: ' + next.detail));
       }
       next.restrictedAlertSent = true;
     } else {
       next.restrictedAlertSent = false;
     }
     if (next.slow && !(prev && prev.slow) && settings.alertOnSlow) {
-      alerts.push(this.make_(sys, EVENT_TYPE.SLOW_RESPONSE, '🐢 ' + sys.name + ' responded in ' + next.responseTime +
-        ' ms (threshold ' + settings.responseTimeThresholdMs + ' ms).'));
+      alerts.push(this.make_(sys, EVENT_TYPE.SLOW_RESPONSE, '🐢 ' + sys.name + ' ตอบสนองช้า ' + next.responseTime +
+        ' ms (เกณฑ์ ' + settings.responseTimeThresholdMs + ' ms)'));
     }
     return alerts;
   },
@@ -93,7 +93,7 @@ var AlertService = {
 
   /** Sends to every enabled channel. Returns { channel: 'sent' | 'skipped: ...' | 'failed: ...' }. */
   send: function (alerts, settings) {
-    var title = '[ACE LIVE Monitoring] ' + alerts.length + ' alert' + (alerts.length > 1 ? 's' : '');
+    var title = '[ACE LIVE Monitoring] ' + alerts.length + ' การแจ้งเตือน';
     var lines = alerts.map(function (a) { return '• ' + a.message; });
     var text = title + '\n' + lines.join('\n') + '\n\n' +
       Utilities.formatDate(new Date(), APP.TIMEZONE, 'yyyy-MM-dd HH:mm:ss') + ' (' + APP.TIMEZONE + ')';
@@ -110,9 +110,9 @@ var AlertService = {
     try {
       if (MailApp.getRemainingDailyQuota() < 1) return 'failed: daily email quota exhausted';
       var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
-      var html = '<div style="font-family:Arial,sans-serif"><h3 style="color:#4338ca">' + esc(subject) + '</h3><ul>' +
+      var html = '<div style="font-family:Tahoma,Arial,sans-serif"><h3 style="color:#4338ca">' + esc(subject) + '</h3><ul>' +
         alerts.map(function (a) { return '<li><b>' + esc(a.type) + '</b> — ' + esc(a.message) + '</li>'; }).join('') +
-        '</ul><p style="color:#64748b;font-size:12px">Sent by ACE LIVE System Monitoring Portal</p></div>';
+        '</ul><p style="color:#64748b;font-size:12px">ส่งโดย ACE LIVE System Monitoring Portal</p></div>';
       MailApp.sendEmail({ to: to.join(','), subject: subject, body: text, htmlBody: html, name: 'ACE LIVE Monitoring' });
       return 'sent';
     } catch (e) {

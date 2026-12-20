@@ -31,11 +31,11 @@ var AnalyticsService = {
     else if (range === 'custom') {
       start = new Date(params.start);
       end = new Date(params.end);
-      if (isNaN(start.getTime()) || isNaN(end.getTime())) throw new Error('Invalid custom date range.');
-      if (end < start) throw new Error('End date must be after start date.');
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) throw userError_('ช่วงวันที่ไม่ถูกต้อง');
+      if (end < start) throw userError_('วันที่สิ้นสุดต้องอยู่หลังวันที่เริ่มต้น');
       // Include the full end day when only a date was supplied.
       if (/^\d{4}-\d{2}-\d{2}$/.test(String(params.end))) end = new Date(end.getTime() + 86400000 - 1);
-      if (end.getTime() - start.getTime() > 400 * 86400000) throw new Error('Custom range is limited to 400 days.');
+      if (end.getTime() - start.getTime() > 400 * 86400000) throw userError_('เลือกช่วงวันที่ได้สูงสุด 400 วัน');
     } else { range = '24h'; start = new Date(end.getTime() - 86400000); }
     var spanH = (end.getTime() - start.getTime()) / 3600000;
     return { range: range, start: start, end: end, bucket: spanH <= 48 ? 'hour' : 'day' };

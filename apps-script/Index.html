@@ -73,24 +73,25 @@
         </div>
         <div>
           <h1 class="text-lg sm:text-xl font-bold tracking-wide text-white">ACE LIVE SYSTEM MONITORING</h1>
-          <p class="text-sm text-slate-400">System Monitoring Portal <span class="text-slate-600">•</span> <span id="clock" class="tabular-nums text-slate-300">—</span></p>
+          <p class="text-sm text-slate-400"><span data-i18n>System Monitoring Portal</span> <span class="text-slate-600">•</span> <span id="clock" class="tabular-nums text-slate-300">—</span></p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-3">
         <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/50 border border-slate-700/50 text-xs">
           <span id="engine-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-          <span class="text-slate-400">Engine:</span><span id="engine-label" class="font-semibold text-slate-200">—</span>
+          <span class="text-slate-400"><span data-i18n>Engine:</span></span><span id="engine-label" class="font-semibold text-slate-200">—</span>
         </div>
         <div class="px-3 py-2 rounded-xl bg-slate-900/50 border border-slate-700/50 text-xs text-slate-400">
-          Last refresh: <span id="last-refresh" class="text-slate-200 tabular-nums">—</span>
+          <span data-i18n>Last refresh:</span> <span id="last-refresh" class="text-slate-200 tabular-nums">—</span>
         </div>
         <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer" title="Time-driven trigger (admin only)">
-          <button id="auto-monitor-toggle" class="toggle" type="button" aria-label="Auto monitoring"></button>Auto Monitoring
+          <button id="auto-monitor-toggle" class="toggle" type="button" aria-label="Auto monitoring"></button><span data-i18n>Auto Monitoring</span>
         </label>
         <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer" title="Reload results in this browser">
-          <button id="auto-refresh-toggle" class="toggle" type="button" aria-label="Auto refresh"></button>Auto Refresh
+          <button id="auto-refresh-toggle" class="toggle" type="button" aria-label="Auto refresh"></button><span data-i18n>Auto Refresh</span>
         </label>
-        <button id="refresh-all" class="btn btn-primary"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh All</button>
+        <button id="lang-toggle" class="btn btn-ghost" title="ภาษา / Language"><i data-lucide="languages" class="w-4 h-4"></i><span id="lang-label">EN</span></button>
+        <button id="refresh-all" class="btn btn-primary"><i data-lucide="refresh-cw" class="w-4 h-4"></i><span data-i18n>Refresh All</span></button>
       </div>
     </div>
     <div id="engine-warning" class="hidden mt-4 text-xs rounded-xl px-4 py-2 bg-amber-500/10 border border-amber-500/30 text-amber-200"></div>
@@ -98,9 +99,9 @@
 
   <!-- ============================ TABS ============================ -->
   <nav class="flex gap-2 mb-5 overflow-x-auto">
-    <button data-tab="dashboard" class="tab-btn btn btn-ghost tab-active"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Dashboard</button>
-    <button data-tab="analytics" class="tab-btn btn btn-ghost"><i data-lucide="bar-chart-3" class="w-4 h-4"></i>Analytics</button>
-    <button data-tab="admin" id="admin-tab-btn" class="tab-btn btn btn-ghost hidden"><i data-lucide="shield-check" class="w-4 h-4"></i>Admin</button>
+    <button data-tab="dashboard" class="tab-btn btn btn-ghost tab-active"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span data-i18n>Dashboard</span></button>
+    <button data-tab="analytics" class="tab-btn btn btn-ghost"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span data-i18n>Analytics</span></button>
+    <button data-tab="admin" id="admin-tab-btn" class="tab-btn btn btn-ghost hidden"><i data-lucide="shield-check" class="w-4 h-4"></i><span data-i18n>Admin</span></button>
     <div class="ml-auto hidden sm:flex items-center text-xs text-slate-500 gap-2"><i data-lucide="user" class="w-3.5 h-3.5"></i><span id="user-email">—</span><span id="user-role" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300"></span></div>
   </nav>
 
@@ -111,44 +112,40 @@
     <div class="glass rounded-2xl p-4 mb-5 flex flex-col lg:flex-row gap-3 lg:items-center">
       <div class="relative flex-1">
         <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
-        <input id="search" class="field pl-9" placeholder="ค้นหาระบบ / Search systems…" autocomplete="off">
+        <input id="search" class="field pl-9" placeholder="ค้นหาระบบ…" data-i18n-ph="Search systems…" autocomplete="off">
       </div>
-      <select id="filter-category" class="field lg:w-48"><option value="">All categories</option></select>
+      <select id="filter-category" class="field lg:w-48"><option value="" data-i18n>All categories</option></select>
       <select id="filter-status" class="field lg:w-52">
-        <option value="">All statuses</option><option value="ONLINE">Online</option><option value="OFFLINE">Offline</option>
-        <option value="ERROR">Error</option><option value="ACCESS_RESTRICTED">Access Restricted</option><option value="UNKNOWN">Unknown</option>
+        <option value="" data-i18n>All statuses</option><option value="ONLINE" data-i18n>Online</option><option value="OFFLINE" data-i18n>Offline</option>
+        <option value="ERROR" data-i18n>Error</option><option value="ACCESS_RESTRICTED" data-i18n>Access Restricted</option><option value="UNKNOWN" data-i18n>Unknown</option>
       </select>
       <select id="sort" class="field lg:w-52">
-        <option value="name">Sort: Name</option><option value="status">Sort: Status (worst first)</option>
-        <option value="rt-asc">Sort: Response time ↑</option><option value="rt-desc">Sort: Response time ↓</option>
-        <option value="checked">Sort: Last checked</option>
+        <option value="name" data-i18n>Sort: Name</option><option value="status" data-i18n>Sort: Status (worst first)</option>
+        <option value="rt-asc" data-i18n>Sort: Response time ↑</option><option value="rt-desc" data-i18n>Sort: Response time ↓</option>
+        <option value="checked" data-i18n>Sort: Last checked</option>
       </select>
     </div>
 
     <div id="cards" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4"></div>
 
-    <p class="mt-6 text-xs text-slate-500 leading-relaxed">
-      <b class="text-slate-400">Note:</b> ONLINE means the URL answered successfully. It does not prove every feature inside the app works,
-      unless a <span class="text-cyan-300">Health Check</span> is configured (✓ Verified). ACCESS RESTRICTED means the endpoint answered but
-      requires Google sign-in, so the monitor cannot see inside. Checks are scheduled samples, not real-time streaming.
-    </p>
+    <p class="mt-6 text-xs text-slate-500 leading-relaxed" data-i18n-html="dashboardNote"></p>
   </section>
 
   <!-- ============================ ANALYTICS ============================ -->
   <section id="tab-analytics" class="hidden">
     <div class="glass rounded-2xl p-4 mb-5 flex flex-col lg:flex-row gap-3 lg:items-end">
       <div class="flex gap-2 flex-wrap" id="range-buttons">
-        <button data-range="24h" class="range-btn btn btn-ghost tab-active">Last 24 Hours</button>
-        <button data-range="7d" class="range-btn btn btn-ghost">Last 7 Days</button>
-        <button data-range="30d" class="range-btn btn btn-ghost">Last 30 Days</button>
-        <button data-range="custom" class="range-btn btn btn-ghost">Custom</button>
+        <button data-range="24h" class="range-btn btn btn-ghost tab-active"><span data-i18n>Last 24 Hours</span></button>
+        <button data-range="7d" class="range-btn btn btn-ghost"><span data-i18n>Last 7 Days</span></button>
+        <button data-range="30d" class="range-btn btn btn-ghost"><span data-i18n>Last 30 Days</span></button>
+        <button data-range="custom" class="range-btn btn btn-ghost"><span data-i18n>Custom</span></button>
       </div>
       <div id="custom-range" class="hidden flex gap-2 items-end">
-        <label class="text-xs text-slate-400">From<input type="date" id="range-start" class="field mt-1"></label>
-        <label class="text-xs text-slate-400">To<input type="date" id="range-end" class="field mt-1"></label>
-        <button id="apply-range" class="btn btn-primary">Apply</button>
+        <label class="text-xs text-slate-400"><span data-i18n>From</span><input type="date" id="range-start" class="field mt-1"></label>
+        <label class="text-xs text-slate-400"><span data-i18n>To</span><input type="date" id="range-end" class="field mt-1"></label>
+        <button id="apply-range" class="btn btn-primary"><span data-i18n>Apply</span></button>
       </div>
-      <select id="analytics-system" class="field lg:w-64 lg:ml-auto"><option value="">All systems</option></select>
+      <select id="analytics-system" class="field lg:w-64 lg:ml-auto"><option value="" data-i18n>All systems</option></select>
     </div>
     <div id="analytics-body"></div>
   </section>
@@ -156,10 +153,10 @@
   <!-- ============================ ADMIN ============================ -->
   <section id="tab-admin" class="hidden">
     <div class="flex gap-2 mb-4 overflow-x-auto">
-      <button data-admin="systems" class="admin-btn btn btn-ghost tab-active"><i data-lucide="server" class="w-4 h-4"></i>Systems</button>
-      <button data-admin="settings" class="admin-btn btn btn-ghost"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i>Monitoring</button>
-      <button data-admin="alerts" class="admin-btn btn btn-ghost"><i data-lucide="bell-ring" class="w-4 h-4"></i>Alerts</button>
-      <button data-admin="logs" class="admin-btn btn btn-ghost"><i data-lucide="scroll-text" class="w-4 h-4"></i>Logs &amp; Export</button>
+      <button data-admin="systems" class="admin-btn btn btn-ghost tab-active"><i data-lucide="server" class="w-4 h-4"></i><span data-i18n>Systems</span></button>
+      <button data-admin="settings" class="admin-btn btn btn-ghost"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span data-i18n>Monitoring</span></button>
+      <button data-admin="alerts" class="admin-btn btn btn-ghost"><i data-lucide="bell-ring" class="w-4 h-4"></i><span data-i18n>Alerts</span></button>
+      <button data-admin="logs" class="admin-btn btn btn-ghost"><i data-lucide="scroll-text" class="w-4 h-4"></i><span data-i18n>Logs &amp; Export</span></button>
     </div>
     <div id="admin-body"></div>
   </section>
@@ -173,7 +170,7 @@
   <div class="relative h-full overflow-y-auto p-4 flex items-start justify-center">
     <div class="glass rounded-2xl w-full max-w-4xl mt-8 mb-8 fade-in" style="background:rgba(9,13,26,.97)">
       <div class="flex items-center justify-between p-5 border-b border-slate-800">
-        <h3 id="modal-title" class="text-lg font-semibold text-white">Details</h3>
+        <h3 id="modal-title" class="text-lg font-semibold text-white"><span data-i18n>Details</span></h3>
         <button id="modal-close" class="btn btn-ghost" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="modal-body" class="p-5"></div>
@@ -190,16 +187,41 @@
  * ========================================================================= */
 'use strict';
 
+/* ----------------------------------------------------------------- i18n (Thai default, English toggle) */
+const I18N_TH = {"Engine:": "สถานะระบบตรวจ:", "Last refresh:": "รีเฟรชล่าสุด:", "Auto Monitoring": "ตรวจอัตโนมัติ", "Auto Refresh": "รีเฟรชอัตโนมัติ", "Refresh All": "ตรวจทั้งหมด", "Dashboard": "แดชบอร์ด", "Analytics": "วิเคราะห์", "Admin": "ผู้ดูแล", "Viewer": "ผู้ชม", "All categories": "ทุกหมวดหมู่", "All statuses": "ทุกสถานะ", "Online": "ออนไลน์", "Offline": "ออฟไลน์", "Error": "ผิดพลาด", "Access Restricted": "จำกัดสิทธิ์", "Unknown": "ไม่ทราบ", "Restricted": "จำกัดสิทธิ์", "Sort: Name": "เรียง: ชื่อ", "Sort: Status (worst first)": "เรียง: สถานะ (แย่สุดก่อน)", "Sort: Response time ↑": "เรียง: เวลาตอบสนอง น้อย→มาก", "Sort: Response time ↓": "เรียง: เวลาตอบสนอง มาก→น้อย", "Sort: Last checked": "เรียง: ตรวจล่าสุด", "Last 24 Hours": "24 ชั่วโมงล่าสุด", "Last 7 Days": "7 วันล่าสุด", "Last 30 Days": "30 วันล่าสุด", "Last 24 hours": "24 ชั่วโมงล่าสุด", "Last 7 days": "7 วันล่าสุด", "Last 30 days": "30 วันล่าสุด", "Custom": "กำหนดเอง", "From": "จาก", "To": "ถึง", "Apply": "ใช้", "All systems": "ทุกระบบ", "Systems": "ระบบ", "Monitoring": "การตรวจสอบ", "Alerts": "การแจ้งเตือน", "Logs &amp; Export": "บันทึก &amp; ส่งออก", "Details": "รายละเอียด", "System Monitoring Portal": "ศูนย์ติดตามสถานะระบบ", "Search systems…": "ค้นหาระบบ…", "Actions": "จัดการ", "Add system": "เพิ่มระบบ", "Alert rules &amp; recipients": "กฎการแจ้งเตือนและผู้รับ", "Alerts fire when a condition starts (not every run), respect the cooldown, and are combined into one message per run.": "แจ้งเตือนเมื่อเกิดเหตุครั้งแรก (ไม่แจ้งซ้ำทุกรอบ) มีช่วงพักการแจ้งเตือน และรวมเป็นข้อความเดียวต่อรอบ", "Apps Script time-driven triggers support 1, 5, 10, 15 or 30 minute intervals. Checks are scheduled samples, not real-time.": "Trigger ของ Apps Script ตั้งได้ทุก 1, 5, 10, 15 หรือ 30 นาที เป็นการตรวจตามรอบ ไม่ใช่แบบเรียลไทม์", "Audit Log": "บันทึกการแก้ไข (Audit)", "Automatic monitoring": "ตรวจอัตโนมัติ", "Availability by period": "อัตราพร้อมใช้งานตามช่วงเวลา", "Availability by system": "อัตราพร้อมใช้งานรายระบบ", "Availability": "อัตราพร้อมใช้งาน", "Avg response": "เวลาตอบสนองเฉลี่ย", "Avg Response": "เวลาตอบสนองเฉลี่ย", "Category": "หมวดหมู่", "Channels": "ช่องทาง", "Check Again": "ตรวจอีกครั้ง", "Check interval (min)": "รอบการตรวจ (นาที)", "Checks": "จำนวนครั้งที่ตรวจ", "Choose a start and end date, then press Apply.": "เลือกวันที่เริ่มต้นและสิ้นสุด แล้วกด \"ใช้\"", "Clear filters": "ล้างตัวกรอง", "Consecutive failures": "ล้มเหลวติดต่อกัน", "Could not load monitoring data": "โหลดข้อมูลการตรวจสอบไม่สำเร็จ", "DISABLED": "ปิดการตรวจ", "Data appears after the first monitoring runs are recorded.": "ข้อมูลจะแสดงหลังจากมีการตรวจสอบรอบแรก", "Delete": "ลบ", "Description": "คำอธิบาย", "Download CSV": "ดาวน์โหลด CSV", "Downtime": "เวลาที่ใช้งานไม่ได้", "Duration": "ระยะเวลา", "Edit": "แก้ไข", "Email (MailApp)": "อีเมล (MailApp)", "Export monitoring history (CSV)": "ส่งออกประวัติการตรวจสอบ (CSV)", "Google Chat webhook": "Google Chat webhook", "HTTP Code": "รหัส HTTP", "HTTP": "HTTP", "Health check": "Health check", "How these numbers are calculated.": "วิธีคำนวณตัวเลขเหล่านี้", "Incident history": "ประวัติเหตุขัดข้อง", "Incidents (7 days)": "เหตุขัดข้อง (7 วัน)", "Install / repair trigger": "ติดตั้ง / ซ่อม Trigger", "Interval / Timeout": "รอบตรวจ / Timeout", "Interval": "รอบตรวจ", "LINE Messaging API": "LINE Messaging API", "Last Checked": "ตรวจล่าสุด", "Last Successful": "สำเร็จล่าสุด", "Last checked": "ตรวจล่าสุด", "Last run duration": "ระยะเวลารอบล่าสุด", "Last run": "รอบล่าสุด", "Last successful": "สำเร็จล่าสุด", "Latest error:": "ข้อผิดพลาดล่าสุด:", "Load": "โหลด", "Managed systems": "ระบบที่ดูแล", "Message": "ข้อความ", "Method": "วิธีตรวจ", "Monitoring Logs": "บันทึกการตรวจสอบ", "Monitoring engine": "ระบบตรวจสอบ", "Monitoring settings": "ตั้งค่าการตรวจสอบ", "Name": "ชื่อ", "No checks recorded in the last 7 days": "ไม่มีข้อมูลการตรวจใน 7 วันที่ผ่านมา", "No errors in this period": "ไม่มีข้อผิดพลาดในช่วงนี้", "No history yet.": "ยังไม่มีประวัติ", "No monitoring data in this period": "ไม่มีข้อมูลการตรวจสอบในช่วงเวลานี้", "No rows yet.": "ยังไม่มีข้อมูล", "No systems match your filters": "ไม่พบระบบที่ตรงกับตัวกรอง", "No systems registered.": "ยังไม่มีระบบที่ลงทะเบียน", "No systems registered": "ยังไม่มีระบบที่ลงทะเบียน", "Ongoing": "ยังไม่แก้ไข", "Open Website": "เปิดเว็บไซต์", "Open database spreadsheet": "เปิดชีตฐานข้อมูล", "Open": "เปิด", "Period": "ช่วงเวลา", "Range": "ช่วงเวลา", "Recent checks": "การตรวจล่าสุด", "Recent errors": "ข้อผิดพลาดล่าสุด", "Remove triggers": "ลบ Trigger", "Response Time": "เวลาตอบสนอง", "Response time trend": "แนวโน้มเวลาตอบสนอง", "Response": "เวลาตอบสนอง", "Retry": "ลองใหม่", "Run monitoring now": "ตรวจสอบตอนนี้", "Save alert settings": "บันทึกการตั้งค่าแจ้งเตือน", "Save settings": "บันทึกการตั้งค่า", "Send test alert": "ส่งการแจ้งเตือนทดสอบ", "Start": "เริ่ม", "Status distribution": "สัดส่วนสถานะ", "Status history (latest checks per system)": "ประวัติสถานะ (การตรวจล่าสุดของแต่ละระบบ)", "Status since": "สถานะนี้ตั้งแต่", "Status": "สถานะ", "Stored in the Settings sheet.": "บันทึกในชีต Settings", "System Events": "เหตุการณ์ระบบ", "System logs": "บันทึกระบบ", "System": "ระบบ", "Time": "เวลา", "Timeout (ms)": "Timeout (ms)", "Timeout": "Timeout", "Trigger frequency": "ความถี่ Trigger", "Triggers installed": "Trigger ที่ติดตั้ง", "Validate database sheets": "ตรวจสอบชีตฐานข้อมูล", "Verified": "ยืนยันแล้ว", "Yes": "มี", "Ask an administrator to register systems.": "ติดต่อผู้ดูแลเพื่อเพิ่มระบบ", "Auto refresh off": "ปิดรีเฟรชอัตโนมัติ", "Automatic monitoring and alerts will stop until a trigger is installed again.": "การตรวจอัตโนมัติและการแจ้งเตือนจะหยุดจนกว่าจะติดตั้ง Trigger ใหม่", "Automatic monitoring off": "ปิดการตรวจอัตโนมัติแล้ว", "Automatic monitoring on": "เปิดการตรวจอัตโนมัติแล้ว", "Automatic monitoring stopped": "หยุดการตรวจอัตโนมัติแล้ว", "Availability %": "พร้อมใช้งาน %", "Availability 24h": "พร้อมใช้งาน 24 ชม.", "Availability 7d": "พร้อมใช้งาน 7 วัน", "Avg response (ms)": "เวลาตอบสนองเฉลี่ย (ms)", "Check": "ตรวจ", "Checking…": "กำลังตรวจ…", "Checks 7d": "ตรวจใน 7 วัน", "Choose start and end dates": "กรุณาเลือกวันที่เริ่มต้นและสิ้นสุด", "Configured": "ตั้งค่าแล้ว", "Confirm": "ยืนยัน", "Continue": "ดำเนินการต่อ", "Database sheets validated": "ตรวจสอบชีตฐานข้อมูลเรียบร้อย", "Disable": "ปิด", "Edit system": "แก้ไขระบบ", "Manual only": "ตรวจด้วยมือเท่านั้น", "Max response": "เวลาตอบสนองสูงสุด", "Monitoring disabled": "ปิดการตรวจระบบนี้แล้ว", "Monitoring enabled": "เปิดการตรวจระบบนี้แล้ว", "Name and URL are required": "กรุณาระบุชื่อและ URL", "No monitoring run has completed yet. Press Refresh All to run the first check.": "ยังไม่มีการตรวจสอบ กด \"ตรวจทั้งหมด\" เพื่อเริ่มตรวจครั้งแรก", "No recipients": "ยังไม่มีผู้รับ", "Not configured": "ยังไม่ตั้งค่า", "Only admins can change automatic monitoring": "เฉพาะผู้ดูแลเท่านั้นที่เปลี่ยนการตรวจอัตโนมัติได้", "Recipients set": "ตั้งผู้รับแล้ว", "Save changes": "บันทึก", "Scheduled checks and alerts will stop until it is turned back on.": "การตรวจตามรอบและการแจ้งเตือนจะหยุดจนกว่าจะเปิดใหม่", "Settings saved": "บันทึกการตั้งค่าแล้ว", "Stop": "หยุด", "System added": "เพิ่มระบบแล้ว", "System deleted": "ลบระบบแล้ว", "System updated": "อัปเดตระบบแล้ว", "This system will no longer be checked or alerted on.": "ระบบนี้จะไม่ถูกตรวจและไม่มีการแจ้งเตือน", "Total Systems": "ระบบทั้งหมด", "Trigger installed": "ติดตั้ง Trigger แล้ว", "Turn the scheduled monitoring trigger on/off": "เปิด/ปิด Trigger ตรวจตามรอบ", "Verified healthy %": "ยืนยันว่าปกติ %", "Verified healthy": "ยืนยันว่าปกติ", "monitored": "กำลังตรวจ", "responding normally": "ตอบสนองปกติ", "unreachable / timeout": "เข้าถึงไม่ได้ / หมดเวลา", "unexpected response": "ตอบกลับผิดปกติ", "sign-in required": "ต้องล็อกอิน", "undetermined": "ระบุไม่ได้", "latest checks": "จากการตรวจล่าสุด", "no data yet": "ยังไม่มีข้อมูล", "never": "ยังไม่เคย", "Are you sure?": "ยืนยันหรือไม่?", "Delete system?": "ลบระบบนี้?", "Disable monitoring?": "ปิดการตรวจระบบนี้?", "Stop automatic monitoring?": "หยุดการตรวจอัตโนมัติ?", "Not checked yet": "ยังไม่ได้ตรวจสอบ", "Close": "ปิด", "Active": "ทำงานอยู่", "every": "ทุก", "min": "นาที", "On": "เปิด", "Off": "ปิด", "Exported": "ส่งออกแล้ว", "rows": "แถว", "checked": "ระบบ", "Checked": "ตรวจแล้ว", "systems in": "ระบบ ใช้เวลา", "Auto refresh on (every": "เปิดรีเฟรชอัตโนมัติ (ทุก", "Monitoring enabled (toggle)": "เปิด", "Logs & Export": "บันทึก & ส่งออก"};
+const store = {
+  get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* storage blocked in iframe */ } }
+};
+let LANG = store.get('ace.lang') === 'en' ? 'en' : 'th';
+const t = (k) => (LANG === 'th' && Object.prototype.hasOwnProperty.call(I18N_TH, k)) ? I18N_TH[k] : k;
+const L = (th, en) => LANG === 'th' ? th : en;
+const LOCALE = () => LANG === 'th' ? 'th-TH' : 'en-GB';
+const DASHBOARD_NOTE = {
+  th: '<b class="text-slate-400">หมายเหตุ:</b> สถานะ <b>ออนไลน์</b> หมายถึง URL ตอบกลับได้ปกติ แต่ยังไม่ได้ยืนยันว่าทุกฟังก์ชันภายในทำงานถูกต้อง เว้นแต่ตั้งค่า <span class="text-cyan-300">Health Check</span> ไว้ (✓ ยืนยันแล้ว) สถานะ <b>จำกัดสิทธิ์</b> หมายถึงเซิร์ฟเวอร์ตอบกลับ แต่ต้องล็อกอิน Google จึงตรวจภายในไม่ได้ การตรวจเป็นแบบตามรอบเวลา ไม่ใช่เรียลไทม์',
+  en: '<b class="text-slate-400">Note:</b> ONLINE means the URL answered successfully. It does not prove every feature inside the app works, unless a <span class="text-cyan-300">Health Check</span> is configured (✓ Verified). ACCESS RESTRICTED means the endpoint answered but requires Google sign-in, so the monitor cannot see inside. Checks are scheduled samples, not real-time streaming.'
+};
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    if (!el.dataset.key) el.dataset.key = el.textContent.trim();
+    el.textContent = t(el.dataset.key);
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = DASHBOARD_NOTE[LANG]; });
+  const lbl = document.getElementById('lang-label'); if (lbl) lbl.textContent = LANG === 'th' ? 'EN' : 'ไทย';
+}
+
 const STATUS_META = {
-  ONLINE:            { label: 'Online',            dot: 'bg-emerald-400', text: 'text-emerald-300', chip: 'bg-emerald-500/10 border-emerald-500/30', hex: '#34d399', icon: 'check-circle-2', rank: 5 },
-  OFFLINE:           { label: 'Offline',           dot: 'bg-red-500',     text: 'text-red-300',     chip: 'bg-red-500/10 border-red-500/30',         hex: '#ef4444', icon: 'wifi-off',       rank: 1 },
-  ERROR:             { label: 'Error',             dot: 'bg-orange-500',  text: 'text-orange-300',  chip: 'bg-orange-500/10 border-orange-500/30',   hex: '#f97316', icon: 'alert-octagon',  rank: 2 },
-  ACCESS_RESTRICTED: { label: 'Access Restricted', dot: 'bg-amber-400',   text: 'text-amber-300',   chip: 'bg-amber-500/10 border-amber-500/30',     hex: '#fbbf24', icon: 'lock',           rank: 4 },
-  UNKNOWN:           { label: 'Unknown',           dot: 'bg-slate-500',   text: 'text-slate-300',   chip: 'bg-slate-500/10 border-slate-500/30',     hex: '#64748b', icon: 'help-circle',    rank: 3 }
+  ONLINE:            { get label() { return t('Online'); },            dot: 'bg-emerald-400', text: 'text-emerald-300', chip: 'bg-emerald-500/10 border-emerald-500/30', hex: '#34d399', icon: 'check-circle-2', rank: 5 },
+  OFFLINE:           { get label() { return t('Offline'); },           dot: 'bg-red-500',     text: 'text-red-300',     chip: 'bg-red-500/10 border-red-500/30',         hex: '#ef4444', icon: 'wifi-off',       rank: 1 },
+  ERROR:             { get label() { return t('Error'); },             dot: 'bg-orange-500',  text: 'text-orange-300',  chip: 'bg-orange-500/10 border-orange-500/30',   hex: '#f97316', icon: 'alert-octagon',  rank: 2 },
+  ACCESS_RESTRICTED: { get label() { return t('Access Restricted'); }, dot: 'bg-amber-400',   text: 'text-amber-300',   chip: 'bg-amber-500/10 border-amber-500/30',     hex: '#fbbf24', icon: 'lock',           rank: 4 },
+  UNKNOWN:           { get label() { return t('Unknown'); },           dot: 'bg-slate-500',   text: 'text-slate-300',   chip: 'bg-slate-500/10 border-slate-500/30',     hex: '#64748b', icon: 'help-circle',    rank: 3 }
 };
 const state = {
   data: null, loading: true, busy: new Set(), refreshingAll: false,
-  autoRefresh: localStorage.getItem('ace.autoRefresh') !== 'off', refreshTimer: null,
+  autoRefresh: store.get('ace.autoRefresh') !== 'off', refreshTimer: null,
   tab: 'dashboard', range: '24h', analytics: null, charts: {}, admin: null, adminTab: 'systems', lastRefresh: null
 };
 
@@ -210,10 +232,11 @@ const esc = (v) => String(v ?? '').replace(/[&<>"'`]/g, (c) => ({ '&': '&amp;', 
 const icons = () => { if (window.lucide) lucide.createIcons(); };
 const fmtMs = (ms) => ms == null ? '—' : ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : ms + ' ms';
 const fmtPct = (p) => p == null ? '—' : p.toFixed(p >= 99.95 || p === 0 ? 0 : 2) + '%';
-const fmtTime = (iso) => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'medium' }); };
+const fmtTime = (iso) => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString(LOCALE(), { dateStyle: 'short', timeStyle: 'medium' }); };
 const ago = (iso) => {
-  if (!iso) return 'never'; const s = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return s + 's ago'; if (s < 3600) return Math.round(s / 60) + 'm ago'; if (s < 86400) return Math.round(s / 3600) + 'h ago'; return Math.round(s / 86400) + 'd ago';
+  if (!iso) return t('never'); const s = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
+  const u = (n, th, en) => LANG === 'th' ? n + ' ' + th + 'ที่แล้ว' : n + en + ' ago';
+  if (s < 60) return u(Math.max(s, 0), 'วินาที', 's'); if (s < 3600) return u(Math.round(s / 60), 'นาที', 'm'); if (s < 86400) return u(Math.round(s / 3600), 'ชั่วโมง', 'h'); return u(Math.round(s / 86400), 'วัน', 'd');
 };
 const safeHref = (u) => /^https:\/\//i.test(String(u || '')) ? esc(u) : '#';
 const meta = (s) => STATUS_META[s] || STATUS_META.UNKNOWN;
@@ -227,7 +250,7 @@ function api(fn, ...args) {
 }
 const Toast = window.Swal ? Swal.mixin({ toast: true, position: 'bottom-end', showConfirmButton: false, timer: 3500, timerProgressBar: true }) : null;
 function toast(icon, title) { if (Toast) Toast.fire({ icon, title }); else console.log(icon, title); }
-async function confirmBox(title, text, confirmText = 'Confirm', danger = false) {
+async function confirmBox(title, text, confirmText = t('Confirm'), danger = false) {
   if (!window.Swal) return window.confirm(title + '\n' + text);
   const r = await Swal.fire({ title, html: esc(text), icon: danger ? 'warning' : 'question', showCancelButton: true, confirmButtonText: confirmText,
     confirmButtonColor: danger ? '#dc2626' : '#6366f1', cancelButtonColor: '#334155' });
@@ -237,28 +260,28 @@ async function confirmBox(title, text, confirmText = 'Confirm', danger = false) 
 // ----------------------------------------------------------------- clock / header
 function tickClock() {
   const tz = state.data?.app?.timezone || 'Asia/Bangkok';
-  $('#clock').textContent = new Date().toLocaleString('th-TH', { timeZone: tz, dateStyle: 'medium', timeStyle: 'medium' });
+  $('#clock').textContent = new Date().toLocaleString(LOCALE(), { timeZone: tz, dateStyle: 'medium', timeStyle: 'medium' });
 }
 function renderHeader() {
   const d = state.data; if (!d) return;
   const e = d.engine;
   $('#engine-dot').className = 'w-2 h-2 rounded-full pulse-dot ' + (e.lastError ? 'bg-red-500' : e.autoMonitoring ? 'bg-emerald-400' : 'bg-amber-400');
-  $('#engine-label').textContent = e.lastError ? 'Error' : e.autoMonitoring ? `Active • every ${e.intervalMinutes} min` : 'Manual only';
-  $('#last-refresh').textContent = state.lastRefresh ? state.lastRefresh.toLocaleTimeString('th-TH') : '—';
+  $('#engine-label').textContent = e.lastError ? t('Error') : e.autoMonitoring ? L(`ทำงานอยู่ • ทุก ${e.intervalMinutes} นาที`, `Active • every ${e.intervalMinutes} min`) : t('Manual only');
+  $('#last-refresh').textContent = state.lastRefresh ? state.lastRefresh.toLocaleTimeString(LOCALE()) : '—';
   const amt = $('#auto-monitor-toggle');
   amt.classList.toggle('on', !!e.autoMonitoring);
   amt.disabled = !d.user.isAdmin;
-  amt.title = d.user.isAdmin ? 'Turn the scheduled monitoring trigger on/off' : 'Only admins can change automatic monitoring';
+  amt.title = d.user.isAdmin ? t('Turn the scheduled monitoring trigger on/off') : t('Only admins can change automatic monitoring');
   $('#auto-refresh-toggle').classList.toggle('on', state.autoRefresh);
   const warn = $('#engine-warning');
   const msgs = [];
-  if (e.lastError) msgs.push(`Last monitoring run failed at ${fmtTime(e.lastError.at)}: ${esc(e.lastError.message)}`);
-  if (e.triggerCount > 1) msgs.push(`${e.triggerCount} monitoring triggers found. An admin should press "Install trigger" once to clean up duplicates.`);
-  if (!e.lastRun) msgs.push('No monitoring run has completed yet. Press Refresh All to run the first check.');
+  if (e.lastError) msgs.push(L(`การตรวจรอบล่าสุดล้มเหลวเมื่อ ${fmtTime(e.lastError.at)}: ${esc(e.lastError.message)}`, `Last monitoring run failed at ${fmtTime(e.lastError.at)}: ${esc(e.lastError.message)}`));
+  if (e.triggerCount > 1) msgs.push(L(`พบ Trigger ตรวจสอบ ${e.triggerCount} ตัว ผู้ดูแลควรกด "ติดตั้ง / ซ่อม Trigger" หนึ่งครั้งเพื่อลบตัวซ้ำ`, `${e.triggerCount} monitoring triggers found. An admin should press "Install / repair trigger" once to clean up duplicates.`));
+  if (!e.lastRun) msgs.push(t('No monitoring run has completed yet. Press Refresh All to run the first check.'));
   warn.innerHTML = msgs.join('<br>'); warn.classList.toggle('hidden', !msgs.length);
   $('#admin-tab-btn').classList.toggle('hidden', !d.user.isAdmin);
   $('#user-email').textContent = d.user.email || 'anonymous';
-  $('#user-role').textContent = d.user.isAdmin ? 'Admin' : 'Viewer';
+  $('#user-role').textContent = d.user.isAdmin ? t('Admin') : t('Viewer');
   $('#app-version').textContent = 'v' + d.app.version;
 }
 
@@ -271,14 +294,14 @@ function renderSummary() {
   }
   const s = state.data.summary;
   const cards = [
-    ['Total Systems', s.total, 'server', 'text-indigo-300', s.disabled ? s.disabled + ' disabled' : 'monitored', ''],
-    ['Online', s.online, 'check-circle-2', 'text-emerald-300', 'responding normally', 'ONLINE'],
-    ['Offline', s.offline, 'wifi-off', 'text-red-300', 'unreachable / timeout', 'OFFLINE'],
-    ['Error', s.error, 'alert-octagon', 'text-orange-300', 'unexpected response', 'ERROR'],
-    ['Restricted', s.restricted, 'lock', 'text-amber-300', 'sign-in required', 'ACCESS_RESTRICTED'],
-    ['Unknown', s.unknown, 'help-circle', 'text-slate-300', s.total - s.checked > 0 ? (s.total - s.checked) + ' not checked yet' : 'undetermined', 'UNKNOWN'],
-    ['Avg Response', fmtMs(s.avgResponseMs), 'timer', 'text-cyan-300', 'latest checks', ''],
-    ['Availability 24h', fmtPct(s.availability24h), 'gauge', 'text-violet-300', s.checks24h ? s.checks24h + ' checks • verified ' + fmtPct(s.healthy24h) : 'no data yet', '']
+    [t('Total Systems'), s.total, 'server', 'text-indigo-300', s.disabled ? s.disabled + L(' ระบบปิดการตรวจ', ' disabled') : t('monitored'), ''],
+    [t('Online'), s.online, 'check-circle-2', 'text-emerald-300', t('responding normally'), 'ONLINE'],
+    [t('Offline'), s.offline, 'wifi-off', 'text-red-300', t('unreachable / timeout'), 'OFFLINE'],
+    [t('Error'), s.error, 'alert-octagon', 'text-orange-300', t('unexpected response'), 'ERROR'],
+    [t('Restricted'), s.restricted, 'lock', 'text-amber-300', t('sign-in required'), 'ACCESS_RESTRICTED'],
+    [t('Unknown'), s.unknown, 'help-circle', 'text-slate-300', s.total - s.checked > 0 ? (s.total - s.checked) + L(' ระบบยังไม่ได้ตรวจ', ' not checked yet') : t('undetermined'), 'UNKNOWN'],
+    [t('Avg Response'), fmtMs(s.avgResponseMs), 'timer', 'text-cyan-300', t('latest checks'), ''],
+    [t('Availability 24h'), fmtPct(s.availability24h), 'gauge', 'text-violet-300', s.checks24h ? s.checks24h + L(' ครั้ง • ยืนยันปกติ ', ' checks • verified ') + fmtPct(s.healthy24h) : t('no data yet'), '']
   ];
   el.innerHTML = cards.map(([label, value, icon, color, sub, filter]) => `
     <button ${filter ? `data-status-filter="${filter}"` : ''} class="glass glass-hover rounded-2xl p-4 text-left fade-in ${filter ? 'cursor-pointer' : 'cursor-default'}">
@@ -318,12 +341,12 @@ function renderCards() {
   const list = filteredSystems();
   if (!state.data.systems.length) {
     el.innerHTML = `<div class="glass rounded-2xl p-10 text-center md:col-span-2 2xl:col-span-3"><i data-lucide="server-off" class="w-10 h-10 mx-auto text-slate-500 mb-3"></i>
-      <p class="text-slate-300 font-medium">No systems registered</p><p class="text-sm text-slate-500 mt-1">${state.data.user.isAdmin ? 'Add a system in Admin → Systems, or run setupPortal() once from the editor.' : 'Ask an administrator to register systems.'}</p></div>`;
+      <p class="text-slate-300 font-medium">${t("No systems registered")}</p><p class="text-sm text-slate-500 mt-1">${state.data.user.isAdmin ? 'Add a system in Admin → Systems, or run setupPortal() once from the editor.' : t('Ask an administrator to register systems.')}</p></div>`;
     icons(); return;
   }
   if (!list.length) {
     el.innerHTML = `<div class="glass rounded-2xl p-10 text-center md:col-span-2 2xl:col-span-3"><i data-lucide="search-x" class="w-10 h-10 mx-auto text-slate-500 mb-3"></i>
-      <p class="text-slate-300 font-medium">No systems match your filters</p><button id="clear-filters" class="btn btn-ghost mt-4">Clear filters</button></div>`;
+      <p class="text-slate-300 font-medium">${t("No systems match your filters")}</p><button id="clear-filters" class="btn btn-ghost mt-4">${t("Clear filters")}</button></div>`;
     $('#clear-filters').onclick = () => { $('#search').value = ''; $('#filter-category').value = ''; $('#filter-status').value = ''; renderCards(); };
     icons(); return;
   }
@@ -333,7 +356,7 @@ function renderCards() {
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <div class="flex items-center gap-2 mb-1"><span class="text-[10px] uppercase tracking-widest text-indigo-300/90 font-semibold">${esc(s.category)}</span>
-            ${s.enabled ? '' : '<span class="text-[10px] px-1.5 rounded bg-slate-700 text-slate-300">DISABLED</span>'}
+            ${s.enabled ? '' : `<span class="text-[10px] px-1.5 rounded bg-slate-700 text-slate-300">${t("DISABLED")}</span>`}
             ${s.healthVerified ? '<span class="text-[10px] px-1.5 rounded bg-cyan-500/15 text-cyan-300" title="Verified by health check endpoint">✓ VERIFIED</span>' : ''}</div>
           <h3 class="font-semibold text-white truncate" title="${esc(s.name)}">${esc(s.name)}</h3>
           <p class="text-sm text-slate-400 line-clamp-2">${esc(s.description)}</p>
@@ -342,18 +365,18 @@ function renderCards() {
           <span class="w-2 h-2 rounded-full ${m.dot} ${s.status === 'ONLINE' ? 'pulse-dot' : ''}"></span>${esc(m.label)}</span>
       </div>
       <div class="grid grid-cols-2 gap-2 mt-4 text-xs">
-        <div class="rounded-xl bg-slate-900/50 p-2.5"><div class="text-slate-500">HTTP Code</div><div class="font-semibold text-slate-200 tabular-nums">${esc(s.httpCode ?? '—')}</div></div>
-        <div class="rounded-xl bg-slate-900/50 p-2.5"><div class="text-slate-500">Response Time</div><div class="font-semibold tabular-nums ${s.responseTime > 8000 ? 'text-amber-300' : 'text-slate-200'}">${esc(fmtMs(s.responseTime))}</div></div>
-        <div class="rounded-xl bg-slate-900/50 p-2.5"><div class="text-slate-500">Last Checked</div><div class="font-medium text-slate-200" title="${esc(fmtTime(s.lastChecked))}">${esc(ago(s.lastChecked))}</div></div>
-        <div class="rounded-xl bg-slate-900/50 p-2.5"><div class="text-slate-500">Last Successful</div><div class="font-medium text-slate-200" title="${esc(fmtTime(s.lastSuccess))}">${esc(ago(s.lastSuccess))}</div></div>
+        <div class="rounded-xl bg-slate-900/50 p-2.5"><div class="text-slate-500">${t("HTTP Code")}</div><div class="font-semibold text-slate-200 tabular-nums">${esc(s.httpCode ?? '—')}</div></div>
+        <div class="rounded-xl bg-slate-900/50 p-2.5"><div class="text-slate-500">${t("Response Time")}</div><div class="font-semibold tabular-nums ${s.responseTime > 8000 ? 'text-amber-300' : 'text-slate-200'}">${esc(fmtMs(s.responseTime))}</div></div>
+        <div class="rounded-xl bg-slate-900/50 p-2.5"><div class="text-slate-500">${t("Last Checked")}</div><div class="font-medium text-slate-200" title="${esc(fmtTime(s.lastChecked))}">${esc(ago(s.lastChecked))}</div></div>
+        <div class="rounded-xl bg-slate-900/50 p-2.5"><div class="text-slate-500">${t("Last Successful")}</div><div class="font-medium text-slate-200" title="${esc(fmtTime(s.lastSuccess))}">${esc(ago(s.lastSuccess))}</div></div>
       </div>
       <div class="mt-3 text-xs min-h-[2.5rem] ${s.status === 'ONLINE' ? 'text-slate-500' : m.text}">
-        ${s.status === 'ONLINE' ? esc(s.detail) : `<span class="text-slate-500">Latest error:</span> ${esc(s.lastError || s.detail || '—')}`}
+        ${s.status === 'ONLINE' ? esc(s.detail) : `<span class="text-slate-500">${t("Latest error:")}</span> ${esc(s.lastError || s.detail || '—')}`}
       </div>
       <div class="flex gap-2 mt-auto pt-4">
-        <a href="${safeHref(s.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost flex-1 justify-center"><i data-lucide="external-link" class="w-4 h-4"></i>Open</a>
-        <button data-check="${esc(s.id)}" class="btn btn-ghost flex-1 justify-center" ${busy ? 'disabled' : ''}><i data-lucide="refresh-cw" class="w-4 h-4 ${state.busy.has(s.id) ? 'animate-spin' : ''}"></i>${state.busy.has(s.id) ? 'Checking…' : 'Check'}</button>
-        <button data-details="${esc(s.id)}" class="btn btn-ghost flex-1 justify-center"><i data-lucide="info" class="w-4 h-4"></i>Details</button>
+        <a href="${safeHref(s.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost flex-1 justify-center"><i data-lucide="external-link" class="w-4 h-4"></i>${t("Open")}</a>
+        <button data-check="${esc(s.id)}" class="btn btn-ghost flex-1 justify-center" ${busy ? 'disabled' : ''}><i data-lucide="refresh-cw" class="w-4 h-4 ${state.busy.has(s.id) ? 'animate-spin' : ''}"></i>${state.busy.has(s.id) ? t('Checking…') : t('Check')}</button>
+        <button data-details="${esc(s.id)}" class="btn btn-ghost flex-1 justify-center"><i data-lucide="info" class="w-4 h-4"></i>${t("Details")}</button>
       </div>
     </article>`;
   }).join('');
@@ -364,10 +387,10 @@ function renderCards() {
 function renderFilters() {
   const cats = Array.from(new Set((state.data?.systems || []).map((s) => s.category))).sort();
   const sel = $('#filter-category'); const cur = sel.value;
-  sel.innerHTML = '<option value="">All categories</option>' + cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  sel.innerHTML = `<option value="">${t("All categories")}</option>` + cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
   sel.value = cats.includes(cur) ? cur : '';
   const as = $('#analytics-system'); const curA = as.value;
-  as.innerHTML = '<option value="">All systems</option>' + (state.data?.systems || []).map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  as.innerHTML = `<option value="">${t("All systems")}</option>` + (state.data?.systems || []).map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
   as.value = curA;
 }
 
@@ -382,8 +405,8 @@ async function loadDashboard(silent) {
     if (!state.data) {
       $('#summary').innerHTML = '';
       $('#cards').innerHTML = `<div class="glass rounded-2xl p-10 text-center md:col-span-2 2xl:col-span-3 border-red-500/30">
-        <i data-lucide="alert-triangle" class="w-10 h-10 mx-auto text-red-400 mb-3"></i><p class="text-red-200 font-medium">Could not load monitoring data</p>
-        <p class="text-sm text-slate-400 mt-1">${esc(e.message)}</p><button id="retry-load" class="btn btn-ghost mt-4"><i data-lucide="rotate-ccw" class="w-4 h-4"></i>Retry</button></div>`;
+        <i data-lucide="alert-triangle" class="w-10 h-10 mx-auto text-red-400 mb-3"></i><p class="text-red-200 font-medium">${t("Could not load monitoring data")}</p>
+        <p class="text-sm text-slate-400 mt-1">${esc(e.message)}</p><button id="retry-load" class="btn btn-ghost mt-4"><i data-lucide="rotate-ccw" class="w-4 h-4"></i>${t("Retry")}</button></div>`;
       $('#retry-load').onclick = () => { state.loading = true; renderSummary(); renderCards(); loadDashboard(); };
       icons();
     } else if (!silent) toast('error', e.message);
@@ -395,7 +418,7 @@ async function refreshAll() {
   btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>Checking…'; icons(); renderCards();
   try {
     const r = await api('refreshAllSystems');
-    toast('success', `Checked ${r.checked} systems in ${(r.durationMs / 1000).toFixed(1)} s`);
+    toast('success', L(`ตรวจแล้ว ${r.checked} ระบบ ใช้เวลา ${(r.durationMs / 1000).toFixed(1)} วินาที`, `Checked ${r.checked} systems in ${(r.durationMs / 1000).toFixed(1)} s`));
   } catch (e) { toast('info', e.message); }
   state.refreshingAll = false; btn.disabled = false; btn.innerHTML = '<i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh All';
   await loadDashboard();
@@ -427,7 +450,7 @@ async function openDetails(id) {
     const rows = d.history.map((h) => `<tr><td class="whitespace-nowrap text-slate-400">${esc(fmtTime(h.timestamp))}</td><td><span class="${meta(h.status).text}">${esc(meta(h.status).label)}</span></td>
       <td class="tabular-nums">${esc(h.httpCode ?? '—')}</td><td class="tabular-nums">${esc(fmtMs(h.responseTime))}</td><td class="text-slate-400">${esc(h.checkMethod)}</td><td class="text-slate-400 max-w-xs break-words">${esc(h.errorMessage)}</td></tr>`).join('');
     const incidents = d.incidents.map((i) => `<li class="flex justify-between gap-3 py-1.5 border-b border-slate-800/60"><span><span class="${meta(i.status).text}">${esc(meta(i.status).label)}</span> <span class="text-slate-400">${esc(fmtTime(i.start))}</span></span>
-      <span class="text-slate-300">${i.ongoing ? '<b class="text-red-300">ongoing</b>' : esc(i.durationMinutes + ' min')}</span></li>`).join('');
+      <span class="text-slate-300">${i.ongoing ? `<b class="text-red-300">${t('Ongoing')}</b>` : esc(i.durationMinutes + ' ' + t('min'))}</span></li>`).join('');
     $('#modal-body').innerHTML = `
       <div class="grid sm:grid-cols-2 gap-4 mb-5 text-sm">
         <div class="space-y-1.5">
@@ -438,30 +461,30 @@ async function openDetails(id) {
           <p class="text-xs text-slate-400">${esc(x.detail)}</p>
         </div>
         <dl class="grid grid-cols-2 gap-2 text-xs">
-          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">Status since</dt><dd class="text-slate-200">${esc(fmtTime(x.statusSince))}</dd></div>
-          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">Last checked</dt><dd class="text-slate-200">${esc(fmtTime(x.lastChecked))}</dd></div>
-          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">Last successful</dt><dd class="text-slate-200">${esc(fmtTime(x.lastSuccess))}</dd></div>
-          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">Consecutive failures</dt><dd class="text-slate-200">${esc(x.consecutiveFailures)}</dd></div>
-          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">Interval / Timeout</dt><dd class="text-slate-200">${esc(x.checkIntervalMinutes)} min / ${esc(fmtMs(x.timeoutMs))}</dd></div>
-          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">Health check</dt><dd class="text-slate-200">${x.hasHealthCheck ? 'Configured' : 'Not configured'}</dd></div>
+          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">${t("Status since")}</dt><dd class="text-slate-200">${esc(fmtTime(x.statusSince))}</dd></div>
+          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">${t("Last checked")}</dt><dd class="text-slate-200">${esc(fmtTime(x.lastChecked))}</dd></div>
+          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">${t("Last successful")}</dt><dd class="text-slate-200">${esc(fmtTime(x.lastSuccess))}</dd></div>
+          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">${t("Consecutive failures")}</dt><dd class="text-slate-200">${esc(x.consecutiveFailures)}</dd></div>
+          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">${t("Interval / Timeout")}</dt><dd class="text-slate-200">${esc(x.checkIntervalMinutes)} ${t("min")} / ${esc(fmtMs(x.timeoutMs))}</dd></div>
+          <div class="rounded-xl bg-slate-900/60 p-2.5"><dt class="text-slate-500">${t("Health check")}</dt><dd class="text-slate-200">${x.hasHealthCheck ? t('Configured') : t('Not configured')}</dd></div>
         </dl>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5 text-center">
-        ${[['Availability 7d', fmtPct(st.availability)], ['Verified healthy', fmtPct(st.healthy)], ['Avg response', fmtMs(st.avgResponseMs)], ['Checks 7d', st.checks]].map(([l, v]) =>
+        ${[[t('Availability 7d'), fmtPct(st.availability)], [t('Verified healthy'), fmtPct(st.healthy)], [t('Avg response'), fmtMs(st.avgResponseMs)], [t('Checks 7d'), st.checks]].map(([l, v]) =>
           `<div class="rounded-xl bg-slate-900/60 p-3"><div class="text-[11px] text-slate-500">${l}</div><div class="text-lg font-semibold text-white tabular-nums">${esc(v)}</div></div>`).join('')}
       </div>
-      <div class="rounded-xl bg-slate-900/40 p-3 mb-5 h-56">${d.series.length ? '<canvas id="detail-chart"></canvas>' : '<div class="h-full flex items-center justify-center text-sm text-slate-500">No checks recorded in the last 7 days</div>'}</div>
-      ${incidents ? `<h4 class="text-sm font-semibold text-slate-200 mb-2">Incidents (7 days)</h4><ul class="text-xs mb-5">${incidents}</ul>` : ''}
-      <h4 class="text-sm font-semibold text-slate-200 mb-2">Recent checks</h4>
-      <div class="scroll-x scroll-y rounded-xl border border-slate-800">${rows ? `<table class="data w-full"><thead><tr><th>Time</th><th>Status</th><th>HTTP</th><th>Response</th><th>Method</th><th>Message</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="p-4 text-sm text-slate-500">No history yet.</p>'}</div>
+      <div class="rounded-xl bg-slate-900/40 p-3 mb-5 h-56">${d.series.length ? '<canvas id="detail-chart"></canvas>' : `<div class="h-full flex items-center justify-center text-sm text-slate-500">${t("No checks recorded in the last 7 days")}</div>`}</div>
+      ${incidents ? `<h4 class="text-sm font-semibold text-slate-200 mb-2">${t("Incidents (7 days)")}</h4><ul class="text-xs mb-5">${incidents}</ul>` : ''}
+      <h4 class="text-sm font-semibold text-slate-200 mb-2">${t("Recent checks")}</h4>
+      <div class="scroll-x scroll-y rounded-xl border border-slate-800">${rows ? `<table class="data w-full"><thead><tr><th>${t("Time")}</th><th>${t("Status")}</th><th>${t("HTTP")}</th><th>${t("Response")}</th><th>${t("Method")}</th><th>${t("Message")}</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="p-4 text-sm text-slate-500">${t("No history yet.")}</p>`}</div>
       <div class="flex flex-wrap gap-2 mt-5">
-        <a href="${safeHref(x.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><i data-lucide="external-link" class="w-4 h-4"></i>Open Website</a>
-        <button id="detail-check" class="btn btn-ghost"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Check Again</button>
+        <a href="${safeHref(x.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><i data-lucide="external-link" class="w-4 h-4"></i>${t("Open Website")}</a>
+        <button id="detail-check" class="btn btn-ghost"><i data-lucide="refresh-cw" class="w-4 h-4"></i>${t("Check Again")}</button>
       </div>`;
     $('#detail-check').onclick = async () => { closeModal(); await checkOne(id); };
     if (d.series.length) lineChart('detail', 'detail-chart', d.series.map((p) => p.label), [
-      { label: 'Availability %', data: d.series.map((p) => p.availability), borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,.15)', fill: true, yAxisID: 'y' },
-      { label: 'Avg response (ms)', data: d.series.map((p) => p.avgResponseMs), borderColor: '#22d3ee', yAxisID: 'y1' }
+      { label: t('Availability %'), data: d.series.map((p) => p.availability), borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,.15)', fill: true, yAxisID: 'y' },
+      { label: t('Avg response (ms)'), data: d.series.map((p) => p.avgResponseMs), borderColor: '#22d3ee', yAxisID: 'y1' }
     ], true);
     icons();
   } catch (e) {
@@ -492,17 +515,17 @@ async function loadAnalytics() {
   const params = { range: state.range, systemId: $('#analytics-system').value || '' };
   if (state.range === 'custom') {
     params.start = $('#range-start').value; params.end = $('#range-end').value;
-    if (!params.start || !params.end) { body.innerHTML = '<div class="glass rounded-2xl p-8 text-center text-slate-400">Choose a start and end date, then press Apply.</div>'; return; }
+    if (!params.start || !params.end) { body.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-slate-400">${t("Choose a start and end date, then press Apply.")}</div>`; return; }
   }
   try { state.analytics = await api('getAnalytics', params); renderAnalytics(); }
-  catch (e) { body.innerHTML = `<div class="glass rounded-2xl p-8 text-center"><p class="text-red-300">${esc(e.message)}</p><button id="retry-analytics" class="btn btn-ghost mt-3">Retry</button></div>`; $('#retry-analytics').onclick = loadAnalytics; }
+  catch (e) { body.innerHTML = `<div class="glass rounded-2xl p-8 text-center"><p class="text-red-300">${esc(e.message)}</p><button id="retry-analytics" class="btn btn-ghost mt-3">${t("Retry")}</button></div>`; $('#retry-analytics').onclick = loadAnalytics; }
 }
 function renderAnalytics() {
   const a = state.analytics; const o = a.overall; const body = $('#analytics-body');
   ['trend', 'rt', 'dist', 'sys'].forEach(destroyChart);
   if (!a.totalChecks) {
     body.innerHTML = `<div class="glass rounded-2xl p-10 text-center"><i data-lucide="line-chart" class="w-10 h-10 mx-auto text-slate-500 mb-3"></i>
-      <p class="text-slate-300 font-medium">No monitoring data in this period</p><p class="text-sm text-slate-500 mt-1">Data appears after the first monitoring runs are recorded.</p></div>`;
+      <p class="text-slate-300 font-medium">${t("No monitoring data in this period")}</p><p class="text-sm text-slate-500 mt-1">${t("Data appears after the first monitoring runs are recorded.")}</p></div>`;
     icons(); return;
   }
   const periodRows = (rows) => rows.slice().reverse().map((r) => `<tr><td class="tabular-nums">${esc(r.label)}</td><td class="tabular-nums">${esc(r.checks)}</td>
@@ -510,49 +533,49 @@ function renderAnalytics() {
     <td class="tabular-nums">${esc(fmtPct(r.healthy))}</td><td class="tabular-nums">${esc(fmtPct(r.downtime))}</td><td class="tabular-nums">${esc(fmtMs(r.avgResponseMs))}</td></tr>`).join('');
   body.innerHTML = `
     <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-5">
-      ${[['Availability', fmtPct(o.availability), 'text-emerald-300'], ['Verified healthy', fmtPct(o.healthy), 'text-cyan-300'], ['Downtime', fmtPct(o.downtime), 'text-red-300'],
-        ['Avg response', fmtMs(o.avgResponseMs), 'text-indigo-300'], ['Max response', fmtMs(o.maxResponseMs), 'text-violet-300'], ['Checks', o.checks, 'text-slate-200']].map(([l, v, c]) =>
+      ${[[t('Availability'), fmtPct(o.availability), 'text-emerald-300'], [t('Verified healthy'), fmtPct(o.healthy), 'text-cyan-300'], [t('Downtime'), fmtPct(o.downtime), 'text-red-300'],
+        [t('Avg response'), fmtMs(o.avgResponseMs), 'text-indigo-300'], [t('Max response'), fmtMs(o.maxResponseMs), 'text-violet-300'], [t('Checks'), o.checks, 'text-slate-200']].map(([l, v, c]) =>
         `<div class="glass rounded-2xl p-4"><div class="text-[11px] uppercase tracking-wider text-slate-400">${l}</div><div class="text-2xl font-bold tabular-nums ${c} mt-1">${esc(v)}</div></div>`).join('')}
     </div>
     <div class="grid xl:grid-cols-3 gap-4 mb-5">
       <div class="glass rounded-2xl p-4 xl:col-span-2"><h3 class="text-sm font-semibold text-slate-200 mb-3">Availability trend (${a.bucket === 'hour' ? 'hourly' : 'daily'})</h3><div class="h-64"><canvas id="c-trend"></canvas></div></div>
-      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">Status distribution</h3><div class="h-64"><canvas id="c-dist"></canvas></div></div>
+      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">${t("Status distribution")}</h3><div class="h-64"><canvas id="c-dist"></canvas></div></div>
     </div>
     <div class="grid xl:grid-cols-2 gap-4 mb-5">
-      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">Response time trend</h3><div class="h-64"><canvas id="c-rt"></canvas></div></div>
-      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">Availability by system</h3><div class="h-64"><canvas id="c-sys"></canvas></div></div>
+      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">${t("Response time trend")}</h3><div class="h-64"><canvas id="c-rt"></canvas></div></div>
+      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">${t("Availability by system")}</h3><div class="h-64"><canvas id="c-sys"></canvas></div></div>
     </div>
     <div class="glass rounded-2xl p-4 mb-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="text-sm font-semibold text-slate-200">Availability by period</h3>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="text-sm font-semibold text-slate-200">${t("Availability by period")}</h3>
         <div class="flex gap-1" id="period-tabs">${['daily', 'weekly', 'monthly'].map((p, i) => `<button data-period="${p}" class="btn btn-ghost !py-1 !px-2.5 text-xs ${i === 0 ? 'tab-active' : ''}">${p[0].toUpperCase() + p.slice(1)}</button>`).join('')}</div></div>
-      <div class="scroll-x scroll-y"><table class="data w-full"><thead><tr><th>Period</th><th>Checks</th><th>Availability</th><th>Verified</th><th>Downtime</th><th>Avg response</th></tr></thead><tbody id="period-body">${periodRows(a.daily)}</tbody></table></div>
+      <div class="scroll-x scroll-y"><table class="data w-full"><thead><tr><th>${t("Period")}</th><th>${t("Checks")}</th><th>${t("Availability")}</th><th>${t("Verified")}</th><th>${t("Downtime")}</th><th>${t("Avg response")}</th></tr></thead><tbody id="period-body">${periodRows(a.daily)}</tbody></table></div>
     </div>
     <div class="glass rounded-2xl p-4 mb-5">
-      <h3 class="text-sm font-semibold text-slate-200 mb-3">Status history (latest checks per system)</h3>
+      <h3 class="text-sm font-semibold text-slate-200 mb-3">${t("Status history (latest checks per system)")}</h3>
       <div class="space-y-2">${a.systems.map((s) => `<div class="flex items-center gap-3"><div class="w-44 shrink-0 text-xs text-slate-300 truncate" title="${esc(s.name)}">${esc(s.name)}</div>
         <div class="flex-1 flex gap-[2px] h-5 overflow-hidden">${(a.statusHistory[s.systemId] || []).map((h) => `<span class="flex-1 min-w-[2px] rounded-sm" style="background:${meta(h.s).hex}" title="${esc(fmtTime(h.t) + ' • ' + meta(h.s).label + ' • ' + fmtMs(h.ms))}"></span>`).join('')}</div>
         <div class="w-16 text-right text-xs tabular-nums text-slate-400">${esc(fmtPct(s.availability))}</div></div>`).join('')}</div>
     </div>
     <div class="grid xl:grid-cols-2 gap-4 mb-5">
-      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">Incident history</h3>
-        <div class="scroll-x scroll-y">${a.incidents.length ? `<table class="data w-full"><thead><tr><th>System</th><th>Status</th><th>Start</th><th>Duration</th></tr></thead><tbody>${a.incidents.map((i) => `<tr>
+      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">${t("Incident history")}</h3>
+        <div class="scroll-x scroll-y">${a.incidents.length ? `<table class="data w-full"><thead><tr><th>${t("System")}</th><th>${t("Status")}</th><th>${t("Start")}</th><th>${t("Duration")}</th></tr></thead><tbody>${a.incidents.map((i) => `<tr>
           <td>${esc(i.name)}</td><td class="${meta(i.status).text}">${esc(meta(i.status).label)}</td><td class="whitespace-nowrap text-slate-400">${esc(fmtTime(i.start))}</td>
-          <td>${i.ongoing ? '<span class="text-red-300 font-semibold">Ongoing</span> • ' : ''}${esc(i.durationMinutes)} min</td></tr>`).join('')}</tbody></table>` : '<p class="text-sm text-slate-500 py-6 text-center">No incidents recorded 🎉</p>'}</div></div>
-      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">Recent errors</h3>
-        <div class="scroll-x scroll-y">${a.recentErrors.length ? `<table class="data w-full"><thead><tr><th>Time</th><th>System</th><th>Status</th><th>Message</th></tr></thead><tbody>${a.recentErrors.map((r) => `<tr>
+          <td>${i.ongoing ? `<span class="text-red-300 font-semibold">${t("Ongoing")}</span> • ` : ''}${esc(i.durationMinutes)} ${t('min')}</td></tr>`).join('')}</tbody></table>` : '<p class="text-sm text-slate-500 py-6 text-center">No incidents recorded 🎉</p>'}</div></div>
+      <div class="glass rounded-2xl p-4"><h3 class="text-sm font-semibold text-slate-200 mb-3">${t("Recent errors")}</h3>
+        <div class="scroll-x scroll-y">${a.recentErrors.length ? `<table class="data w-full"><thead><tr><th>${t("Time")}</th><th>${t("System")}</th><th>${t("Status")}</th><th>${t("Message")}</th></tr></thead><tbody>${a.recentErrors.map((r) => `<tr>
           <td class="whitespace-nowrap text-slate-400">${esc(fmtTime(r.timestamp))}</td><td>${esc(r.systemName)}</td><td class="${meta(r.status).text}">${esc(meta(r.status).label)}${r.httpCode ? ' ' + esc(r.httpCode) : ''}</td>
-          <td class="text-slate-400 break-words max-w-xs">${esc(r.errorMessage)}</td></tr>`).join('')}</tbody></table>` : '<p class="text-sm text-slate-500 py-6 text-center">No errors in this period</p>'}</div></div>
+          <td class="text-slate-400 break-words max-w-xs">${esc(r.errorMessage)}</td></tr>`).join('')}</tbody></table>` : `<p class="text-sm text-slate-500 py-6 text-center">${t("No errors in this period")}</p>`}</div></div>
     </div>
-    <div class="glass rounded-2xl p-4 text-xs text-slate-400 leading-relaxed"><b class="text-slate-300">How these numbers are calculated.</b> ${esc(a.methodology)}
-      Period: ${esc(fmtTime(a.start))} – ${esc(fmtTime(a.end))}.</div>`;
+    <div class="glass rounded-2xl p-4 text-xs text-slate-400 leading-relaxed"><b class="text-slate-300">${t("How these numbers are calculated.")}</b> ${esc(a.methodology)}
+      ${t('Period')}: ${esc(fmtTime(a.start))} – ${esc(fmtTime(a.end))}.</div>`;
 
   lineChart('trend', 'c-trend', a.series.map((p) => p.label), [
-    { label: 'Availability %', data: a.series.map((p) => p.availability), borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,.12)', fill: true },
-    { label: 'Verified healthy %', data: a.series.map((p) => p.healthy), borderColor: '#22d3ee', borderDash: [4, 4] }
+    { label: t('Availability %'), data: a.series.map((p) => p.availability), borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,.12)', fill: true },
+    { label: t('Verified healthy %'), data: a.series.map((p) => p.healthy), borderColor: '#22d3ee', borderDash: [4, 4] }
   ], false);
   if (state.charts.trend) { state.charts.trend.options.scales.y.max = 100; state.charts.trend.options.scales.y.ticks.callback = (v) => v + '%'; state.charts.trend.update(); }
   lineChart('rt', 'c-rt', a.series.map((p) => p.label), [
-    { label: 'Avg response (ms)', data: a.series.map((p) => p.avgResponseMs), borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,.15)', fill: true }
+    { label: t('Avg response (ms)'), data: a.series.map((p) => p.avgResponseMs), borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,.15)', fill: true }
   ], false);
   if (chartDefaults()) {
     const order = ['ONLINE', 'ACCESS_RESTRICTED', 'UNKNOWN', 'ERROR', 'OFFLINE'];
@@ -560,7 +583,7 @@ function renderAnalytics() {
       datasets: [{ data: order.map((k) => o.counts[k]), backgroundColor: order.map((k) => STATUS_META[k].hex), borderColor: '#0b1122', borderWidth: 2 }] },
       options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } } } });
     state.charts.sys = new Chart($('#c-sys'), { type: 'bar', data: { labels: a.systems.map((s) => s.name),
-      datasets: [{ label: 'Availability %', data: a.systems.map((s) => s.availability), backgroundColor: a.systems.map((s) => s.availability == null ? '#64748b' : s.availability >= 99 ? '#34d399' : s.availability >= 95 ? '#fbbf24' : '#ef4444'), borderRadius: 6 }] },
+      datasets: [{ label: t('Availability %'), data: a.systems.map((s) => s.availability), backgroundColor: a.systems.map((s) => s.availability == null ? '#64748b' : s.availability >= 99 ? '#34d399' : s.availability >= 95 ? '#fbbf24' : '#ef4444'), borderRadius: 6 }] },
       options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { min: 0, max: 100, ticks: { callback: (v) => v + '%' } } } } });
   }
   $$('#period-tabs [data-period]').forEach((b) => b.addEventListener('click', () => {
@@ -583,28 +606,28 @@ function renderAdmin() {
 function renderAdminSystems() {
   const c = state.admin;
   $('#admin-body').innerHTML = `<div class="glass rounded-2xl p-4">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h3 class="font-semibold text-white">Managed systems</h3><p class="text-xs text-slate-500">Stored in the <b>Systems</b> sheet. Allowed hosts: ${esc(c.settings.allowedUrlHosts)}</p></div>
-      <button id="add-system" class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>Add system</button></div>
-    <div class="scroll-x"><table class="data w-full"><thead><tr><th>Name</th><th>Category</th><th>Monitoring</th><th>Interval</th><th>Timeout</th><th>Health check</th><th class="text-right">Actions</th></tr></thead><tbody>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h3 class="font-semibold text-white">${t("Managed systems")}</h3><p class="text-xs text-slate-500">${L('บันทึกในชีต <b>Systems</b> • โดเมนที่อนุญาต: ', 'Stored in the <b>Systems</b> sheet. Allowed hosts: ')}${esc(c.settings.allowedUrlHosts)}</p></div>
+      <button id="add-system" class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>${t("Add system")}</button></div>
+    <div class="scroll-x"><table class="data w-full"><thead><tr><th>${t("Name")}</th><th>${t("Category")}</th><th>${t("Monitoring")}</th><th>${t("Interval")}</th><th>${t("Timeout")}</th><th>${t("Health check")}</th><th class="text-right">${t("Actions")}</th></tr></thead><tbody>
     ${c.systems.map((s) => `<tr><td><div class="font-medium text-slate-100">${esc(s.name)}</div><div class="text-[11px] text-slate-500 break-all max-w-md">${esc(s.url)}</div></td>
       <td>${esc(s.category)}</td>
       <td><button data-toggle-sys="${esc(s.id)}" data-on="${s.enabled}" class="toggle ${s.enabled ? 'on' : ''}" aria-label="Enable monitoring"></button></td>
-      <td class="tabular-nums">${esc(s.checkIntervalMinutes)} min</td><td class="tabular-nums">${esc(fmtMs(s.timeoutMs))}</td>
-      <td>${s.healthCheckUrl ? '<span class="text-cyan-300">Yes</span>' : '<span class="text-slate-500">No</span>'}</td>
-      <td class="text-right whitespace-nowrap"><button data-edit-sys="${esc(s.id)}" class="btn btn-ghost !py-1 !px-2"><i data-lucide="pencil" class="w-3.5 h-3.5"></i>Edit</button>
-        <button data-del-sys="${esc(s.id)}" class="btn btn-danger !py-1 !px-2"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>Delete</button></td></tr>`).join('') || '<tr><td colspan="7" class="text-center text-slate-500 py-8">No systems registered.</td></tr>'}
+      <td class="tabular-nums">${esc(s.checkIntervalMinutes)} ${t('min')}</td><td class="tabular-nums">${esc(fmtMs(s.timeoutMs))}</td>
+      <td>${s.healthCheckUrl ? `<span class="text-cyan-300">${t("Yes")}</span>` : `<span class="text-slate-500">${L('ไม่มี', 'No')}</span>`}</td>
+      <td class="text-right whitespace-nowrap"><button data-edit-sys="${esc(s.id)}" class="btn btn-ghost !py-1 !px-2"><i data-lucide="pencil" class="w-3.5 h-3.5"></i>${t("Edit")}</button>
+        <button data-del-sys="${esc(s.id)}" class="btn btn-danger !py-1 !px-2"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>${t("Delete")}</button></td></tr>`).join('') || `<tr><td colspan="7" class="text-center text-slate-500 py-8">${t("No systems registered.")}</td></tr>`}
     </tbody></table></div></div>`;
   $('#add-system').onclick = () => systemForm(null);
   $$('[data-edit-sys]').forEach((b) => b.onclick = () => systemForm(c.systems.find((s) => s.id === b.dataset.editSys)));
   $$('[data-del-sys]').forEach((b) => b.onclick = async () => {
     const s = c.systems.find((x) => x.id === b.dataset.delSys);
-    if (!await confirmBox('Delete system?', `"${s.name}" will be removed from monitoring. Its history stays in Monitoring Logs. This cannot be undone.`, 'Delete', true)) return;
-    try { await api('adminDeleteSystem', s.id); toast('success', 'System deleted'); await loadAdmin(); loadDashboard(true); } catch (e) { toast('error', e.message); }
+    if (!await confirmBox(t(t('Delete system?')), L(`"${s.name}" จะถูกลบออกจากการตรวจสอบ (ประวัติยังอยู่ใน Monitoring Logs) และย้อนกลับไม่ได้`, `"${s.name}" will be removed from monitoring. Its history stays in Monitoring Logs. This cannot be undone.`), t('Delete'), true)) return;
+    try { await api('adminDeleteSystem', s.id); toast('success', t('System deleted')); await loadAdmin(); loadDashboard(true); } catch (e) { toast('error', e.message); }
   });
   $$('[data-toggle-sys]').forEach((b) => b.onclick = async () => {
     const on = b.dataset.on !== 'true'; b.disabled = true;
-    if (!on && !await confirmBox('Disable monitoring?', 'This system will no longer be checked or alerted on.', 'Disable', true)) { b.disabled = false; return; }
-    try { await api('adminSetSystemEnabled', b.dataset.toggleSys, on); toast('success', on ? 'Monitoring enabled' : 'Monitoring disabled'); await loadAdmin(); loadDashboard(true); }
+    if (!on && !await confirmBox(t(t('Disable monitoring?')), t('This system will no longer be checked or alerted on.'), t('Disable'), true)) { b.disabled = false; return; }
+    try { await api('adminSetSystemEnabled', b.dataset.toggleSys, on); toast('success', on ? t('Monitoring enabled') : t('Monitoring disabled')); await loadAdmin(); loadDashboard(true); }
     catch (e) { toast('error', e.message); b.disabled = false; }
   });
 }
@@ -612,28 +635,28 @@ async function systemForm(s) {
   const c = state.admin; const v = s || { name: '', url: '', description: '', category: 'Operations', enabled: true,
     checkIntervalMinutes: c.settings.defaultCheckIntervalMinutes, timeoutMs: c.settings.defaultTimeoutMs, healthCheckUrl: '' };
   const r = await Swal.fire({
-    title: s ? 'Edit system' : 'Add system', width: 640, showCancelButton: true, confirmButtonText: s ? 'Save changes' : 'Add system', confirmButtonColor: '#6366f1', cancelButtonColor: '#334155',
+    title: s ? t('Edit system') : t('Add system'), width: 640, showCancelButton: true, confirmButtonText: s ? t('Save changes') : t('Add system'), confirmButtonColor: '#6366f1', cancelButtonColor: '#334155',
     html: `<div class="grid gap-3 text-sm">
-      <label>Name *<input id="f-name" class="field mt-1" maxlength="120" value="${esc(v.name)}"></label>
-      <label>URL * <span class="text-xs text-slate-500">(https, allowed hosts only)</span><input id="f-url" class="field mt-1" value="${esc(v.url)}" placeholder="https://script.google.com/macros/s/…/exec"></label>
-      <label>Description<input id="f-desc" class="field mt-1" maxlength="500" value="${esc(v.description)}"></label>
+      <label>${t('Name')} *<input id="f-name" class="field mt-1" maxlength="120" value="${esc(v.name)}"></label>
+      <label>URL * <span class="text-xs text-slate-500">${L('(https และโดเมนที่อนุญาตเท่านั้น)', '(https, allowed hosts only)')}</span><input id="f-url" class="field mt-1" value="${esc(v.url)}" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <label>${t("Description")}<input id="f-desc" class="field mt-1" maxlength="500" value="${esc(v.description)}"></label>
       <div class="grid grid-cols-2 gap-3">
-        <label>Category<input id="f-cat" class="field mt-1" list="cat-list" maxlength="60" value="${esc(v.category)}"><datalist id="cat-list">${c.categories.map((x) => `<option value="${esc(x)}">`).join('')}</datalist></label>
-        <label class="flex items-end gap-2 pb-2"><input id="f-enabled" type="checkbox" ${v.enabled ? 'checked' : ''} class="w-4 h-4"> Monitoring enabled</label>
-        <label>Check interval (min)<input id="f-int" type="number" min="1" max="1440" class="field mt-1" value="${esc(v.checkIntervalMinutes)}"></label>
-        <label>Timeout (ms)<input id="f-to" type="number" min="1000" max="60000" step="500" class="field mt-1" value="${esc(v.timeoutMs)}"></label>
+        <label>${t("Category")}<input id="f-cat" class="field mt-1" list="cat-list" maxlength="60" value="${esc(v.category)}"><datalist id="cat-list">${c.categories.map((x) => `<option value="${esc(x)}">`).join('')}</datalist></label>
+        <label class="flex items-end gap-2 pb-2"><input id="f-enabled" type="checkbox" ${v.enabled ? 'checked' : ''} class="w-4 h-4"> ${L('เปิดการตรวจ', 'Monitoring enabled')}</label>
+        <label>${t("Check interval (min)")}<input id="f-int" type="number" min="1" max="1440" class="field mt-1" value="${esc(v.checkIntervalMinutes)}"></label>
+        <label>${t("Timeout (ms)")}<input id="f-to" type="number" min="1000" max="60000" step="500" class="field mt-1" value="${esc(v.timeoutMs)}"></label>
       </div>
-      <label>Health check URL <span class="text-xs text-slate-500">(optional, public endpoint returning "OK" or {"status":"ok"})</span><input id="f-health" class="field mt-1" value="${esc(v.healthCheckUrl)}"></label>
-      <p class="text-xs text-slate-500">The check interval is applied on top of the trigger frequency (${esc(c.settings.monitoringIntervalMinutes)} min), so the effective interval is never shorter than the trigger.</p></div>`,
+      <label>Health check URL <span class="text-xs text-slate-500">${L('(ไม่บังคับ — URL สาธารณะที่ตอบ "OK" หรือ {"status":"ok"})', '(optional, public endpoint returning "OK" or {"status":"ok"})')}</span><input id="f-health" class="field mt-1" value="${esc(v.healthCheckUrl)}"></label>
+      <p class="text-xs text-slate-500">${L(`รอบการตรวจจะทำงานร่วมกับความถี่ Trigger (${esc(c.settings.monitoringIntervalMinutes)} นาที) จึงไม่สั้นกว่าความถี่ Trigger`, `The check interval is applied on top of the trigger frequency (${esc(c.settings.monitoringIntervalMinutes)} min), so the effective interval is never shorter than the trigger.`)}</p></div>`,
     focusConfirm: false,
     preConfirm: async () => {
       const input = { id: s ? s.id : '', name: $('#f-name').value.trim(), url: $('#f-url').value.trim(), description: $('#f-desc').value.trim(),
         category: $('#f-cat').value.trim(), enabled: $('#f-enabled').checked, checkIntervalMinutes: $('#f-int').value, timeoutMs: $('#f-to').value, healthCheckUrl: $('#f-health').value.trim() };
-      if (!input.name || !input.url) { Swal.showValidationMessage('Name and URL are required'); return false; }
+      if (!input.name || !input.url) { Swal.showValidationMessage(t('Name and URL are required')); return false; }
       try { return await api('adminSaveSystem', input); } catch (e) { Swal.showValidationMessage(e.message); return false; }
     }
   });
-  if (r.isConfirmed) { toast('success', s ? 'System updated' : 'System added'); await loadAdmin(); loadDashboard(true); }
+  if (r.isConfirmed) { toast('success', s ? t('System updated') : t('System added')); await loadAdmin(); loadDashboard(true); }
 }
 function settingField(key) {
   const c = state.admin; const m = c.settingsMeta[key]; const v = c.settings[key];
@@ -651,7 +674,7 @@ function bindSettingsForm(keys, btnId) {
     const values = {};
     keys.forEach((k) => { const el = document.querySelector(`[data-setting="${k}"]`); values[k] = el.dataset.type === 'bool' ? el.dataset.on === 'true' : el.value; });
     const btn = $('#' + btnId); btn.disabled = true;
-    try { const r = await api('adminSaveSettings', values); toast('success', 'Settings saved' + (r.triggerReinstalled ? ` • trigger now every ${r.triggerReinstalled.everyMinutes} min` : '')); await loadAdmin(); loadDashboard(true); }
+    try { const r = await api('adminSaveSettings', values); toast('success', t('Settings saved') + (r.triggerReinstalled ? L(` • Trigger ทำงานทุก ${r.triggerReinstalled.everyMinutes} นาที`, ` • trigger now every ${r.triggerReinstalled.everyMinutes} min`) : '')); await loadAdmin(); loadDashboard(true); }
     catch (e) { toast('error', e.message); btn.disabled = false; }
   };
 }
@@ -659,40 +682,40 @@ function renderAdminSettings() {
   const c = state.admin; const e = c.engine;
   const keys = ['monitoringIntervalMinutes', 'defaultCheckIntervalMinutes', 'defaultTimeoutMs', 'dashboardAutoRefreshSeconds', 'logRetentionDays', 'allowedUrlHosts'];
   $('#admin-body').innerHTML = `<div class="grid xl:grid-cols-3 gap-4">
-    <div class="glass rounded-2xl p-5 xl:col-span-2"><h3 class="font-semibold text-white mb-1">Monitoring settings</h3><p class="text-xs text-slate-500 mb-2">Stored in the Settings sheet.</p>
-      ${keys.map(settingField).join('')}<div class="mt-4 flex justify-end"><button id="save-monitoring" class="btn btn-primary"><i data-lucide="save" class="w-4 h-4"></i>Save settings</button></div></div>
+    <div class="glass rounded-2xl p-5 xl:col-span-2"><h3 class="font-semibold text-white mb-1">${t("Monitoring settings")}</h3><p class="text-xs text-slate-500 mb-2">${t("Stored in the Settings sheet.")}</p>
+      ${keys.map(settingField).join('')}<div class="mt-4 flex justify-end"><button id="save-monitoring" class="btn btn-primary"><i data-lucide="save" class="w-4 h-4"></i>${t("Save settings")}</button></div></div>
     <div class="glass rounded-2xl p-5 space-y-4">
-      <h3 class="font-semibold text-white">Monitoring engine</h3>
+      <h3 class="font-semibold text-white">${t("Monitoring engine")}</h3>
       <dl class="text-sm space-y-2">
-        <div class="flex justify-between"><dt class="text-slate-400">Automatic monitoring</dt><dd class="${e.autoMonitoring ? 'text-emerald-300' : 'text-amber-300'}">${e.autoMonitoring ? 'On' : 'Off'}</dd></div>
-        <div class="flex justify-between"><dt class="text-slate-400">Trigger frequency</dt><dd>every ${esc(e.intervalMinutes)} min</dd></div>
-        <div class="flex justify-between"><dt class="text-slate-400">Triggers installed</dt><dd class="${e.triggerCount > 1 ? 'text-red-300' : ''}">${esc(e.triggerCount)}</dd></div>
-        <div class="flex justify-between"><dt class="text-slate-400">Last run</dt><dd>${e.lastRun ? esc(fmtTime(e.lastRun.at)) : '—'}</dd></div>
-        <div class="flex justify-between"><dt class="text-slate-400">Last run duration</dt><dd>${e.lastRun ? esc(fmtMs(e.lastRun.durationMs)) + ' • ' + esc(e.lastRun.checked) + ' checked' : '—'}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">${t("Automatic monitoring")}</dt><dd class="${e.autoMonitoring ? 'text-emerald-300' : 'text-amber-300'}">${e.autoMonitoring ? 'On' : t('Off')}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">${t("Trigger frequency")}</dt><dd>${t('every')} ${esc(e.intervalMinutes)} ${t('min')}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">${t("Triggers installed")}</dt><dd class="${e.triggerCount > 1 ? 'text-red-300' : ''}">${esc(e.triggerCount)}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">${t("Last run")}</dt><dd>${e.lastRun ? esc(fmtTime(e.lastRun.at)) : '—'}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">${t("Last run duration")}</dt><dd>${e.lastRun ? esc(fmtMs(e.lastRun.durationMs)) + ' • ' + esc(e.lastRun.checked) + ' checked' : '—'}</dd></div>
         ${e.lastError ? `<div class="text-xs text-red-300">Last error: ${esc(e.lastError.message)}</div>` : ''}
       </dl>
       <div class="grid gap-2">
-        <button id="eng-install" class="btn btn-primary justify-center"><i data-lucide="play" class="w-4 h-4"></i>Install / repair trigger</button>
-        <button id="eng-remove" class="btn btn-danger justify-center"><i data-lucide="square" class="w-4 h-4"></i>Remove triggers</button>
-        <button id="eng-run" class="btn btn-ghost justify-center"><i data-lucide="zap" class="w-4 h-4"></i>Run monitoring now</button>
-        <button id="eng-init" class="btn btn-ghost justify-center"><i data-lucide="database" class="w-4 h-4"></i>Validate database sheets</button>
-        <a href="${safeHref(c.spreadsheetUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost justify-center"><i data-lucide="sheet" class="w-4 h-4"></i>Open database spreadsheet</a>
+        <button id="eng-install" class="btn btn-primary justify-center"><i data-lucide="play" class="w-4 h-4"></i>${t("Install / repair trigger")}</button>
+        <button id="eng-remove" class="btn btn-danger justify-center"><i data-lucide="square" class="w-4 h-4"></i>${t("Remove triggers")}</button>
+        <button id="eng-run" class="btn btn-ghost justify-center"><i data-lucide="zap" class="w-4 h-4"></i>${t("Run monitoring now")}</button>
+        <button id="eng-init" class="btn btn-ghost justify-center"><i data-lucide="database" class="w-4 h-4"></i>${t("Validate database sheets")}</button>
+        <a href="${safeHref(c.spreadsheetUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost justify-center"><i data-lucide="sheet" class="w-4 h-4"></i>${t("Open database spreadsheet")}</a>
       </div>
-      <p class="text-xs text-slate-500">Apps Script time-driven triggers support 1, 5, 10, 15 or 30 minute intervals. Checks are scheduled samples, not real-time.</p>
+      <p class="text-xs text-slate-500">${t("Apps Script time-driven triggers support 1, 5, 10, 15 or 30 minute intervals. Checks are scheduled samples, not real-time.")}</p>
     </div></div>`;
   bindSettingsForm(keys, 'save-monitoring');
   const run = async (btnId, fn, args, msg, confirmText) => {
     $('#' + btnId).onclick = async () => {
-      if (confirmText && !await confirmBox('Are you sure?', confirmText, 'Continue', true)) return;
+      if (confirmText && !await confirmBox(t(t('Are you sure?')), confirmText, t('Continue'), true)) return;
       const b = $('#' + btnId); b.disabled = true;
       try { const r = await api(fn, ...args); toast('success', typeof msg === 'function' ? msg(r) : msg); await loadAdmin(); loadDashboard(true); }
       catch (e) { toast('error', e.message); b.disabled = false; }
     };
   };
-  run('eng-install', 'adminSetAutoMonitoring', [true], 'Trigger installed');
-  run('eng-remove', 'adminSetAutoMonitoring', [false], 'Automatic monitoring stopped', 'Automatic monitoring and alerts will stop until a trigger is installed again.');
-  run('eng-run', 'runMonitoringNow', [], (r) => `Checked ${r.checked} systems`);
-  run('eng-init', 'adminInitializeDatabase', [], 'Database sheets validated');
+  run('eng-install', 'adminSetAutoMonitoring', [true], t('Trigger installed'));
+  run('eng-remove', 'adminSetAutoMonitoring', [false], t('Automatic monitoring stopped'), t('Automatic monitoring and alerts will stop until a trigger is installed again.'));
+  run('eng-run', 'runMonitoringNow', [], (r) => L(`ตรวจแล้ว ${r.checked} ระบบ`, `Checked ${r.checked} systems`));
+  run('eng-init', 'adminInitializeDatabase', [], t('Database sheets validated'));
 }
 function renderAdminAlerts() {
   const c = state.admin; const ch = c.channels;
@@ -700,18 +723,18 @@ function renderAdminAlerts() {
     'responseTimeThresholdMs', 'repeatedFailureThreshold', 'alertCooldownMinutes'];
   const pill = (ok, yes, no) => `<span class="text-xs px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">${ok ? yes : no}</span>`;
   $('#admin-body').innerHTML = `<div class="grid xl:grid-cols-3 gap-4">
-    <div class="glass rounded-2xl p-5 xl:col-span-2"><h3 class="font-semibold text-white mb-1">Alert rules &amp; recipients</h3><p class="text-xs text-slate-500 mb-2">Alerts fire when a condition starts (not every run), respect the cooldown, and are combined into one message per run.</p>
-      ${keys.map(settingField).join('')}<div class="mt-4 flex justify-end"><button id="save-alerts" class="btn btn-primary"><i data-lucide="save" class="w-4 h-4"></i>Save alert settings</button></div></div>
-    <div class="glass rounded-2xl p-5 space-y-4"><h3 class="font-semibold text-white">Channels</h3>
+    <div class="glass rounded-2xl p-5 xl:col-span-2"><h3 class="font-semibold text-white mb-1">${t("Alert rules &amp; recipients")}</h3><p class="text-xs text-slate-500 mb-2">${t("Alerts fire when a condition starts (not every run), respect the cooldown, and are combined into one message per run.")}</p>
+      ${keys.map(settingField).join('')}<div class="mt-4 flex justify-end"><button id="save-alerts" class="btn btn-primary"><i data-lucide="save" class="w-4 h-4"></i>${t("Save alert settings")}</button></div></div>
+    <div class="glass rounded-2xl p-5 space-y-4"><h3 class="font-semibold text-white">${t("Channels")}</h3>
       <div class="space-y-3 text-sm">
-        <div class="flex justify-between items-center"><span>Email (MailApp)</span>${pill(!!c.settings.alertRecipients, 'Recipients set', 'No recipients')}</div>
-        <div class="text-xs text-slate-500 -mt-2">Daily quota remaining: ${esc(ch.emailQuotaRemaining ?? '—')}</div>
-        <div class="flex justify-between items-center"><span>Google Chat webhook</span>${pill(ch.googleChatConfigured, 'Configured', 'Not configured')}</div>
-        <div class="flex justify-between items-center"><span>LINE Messaging API</span>${pill(ch.lineConfigured, 'Configured', 'Not configured')}</div>
+        <div class="flex justify-between items-center"><span>${t("Email (MailApp)")}</span>${pill(!!c.settings.alertRecipients, t('Recipients set'), t('No recipients'))}</div>
+        <div class="text-xs text-slate-500 -mt-2">${L('โควตาอีเมลที่เหลือวันนี้', 'Daily quota remaining')}: ${esc(ch.emailQuotaRemaining ?? '—')}</div>
+        <div class="flex justify-between items-center"><span>${t("Google Chat webhook")}</span>${pill(ch.googleChatConfigured, t('Configured'), t('Not configured'))}</div>
+        <div class="flex justify-between items-center"><span>${t("LINE Messaging API")}</span>${pill(ch.lineConfigured, t('Configured'), t('Not configured'))}</div>
       </div>
-      <p class="text-xs text-slate-500 leading-relaxed">Webhook URLs and tokens are secrets. Set them in <b>Project Settings → Script Properties</b>:
+      <p class="text-xs text-slate-500 leading-relaxed">${L('Webhook URL และ Token เป็นข้อมูลลับ ให้ตั้งค่าใน <b>Project Settings → Script Properties</b>:', 'Webhook URLs and tokens are secrets. Set them in <b>Project Settings → Script Properties</b>:')}
         <code class="text-cyan-300">GOOGLE_CHAT_WEBHOOK_URL</code>, <code class="text-cyan-300">LINE_CHANNEL_ACCESS_TOKEN</code>, <code class="text-cyan-300">LINE_TARGET_ID</code>. They are never shown in this page.</p>
-      <button id="test-alert" class="btn btn-ghost w-full justify-center"><i data-lucide="send" class="w-4 h-4"></i>Send test alert</button>
+      <button id="test-alert" class="btn btn-ghost w-full justify-center"><i data-lucide="send" class="w-4 h-4"></i>${t("Send test alert")}</button>
       <div id="test-result" class="text-xs"></div></div></div>`;
   bindSettingsForm(keys, 'save-alerts');
   $('#test-alert').onclick = async () => {
@@ -724,36 +747,36 @@ function renderAdminAlerts() {
 }
 function renderAdminLogs() {
   $('#admin-body').innerHTML = `<div class="grid gap-4">
-    <div class="glass rounded-2xl p-5"><h3 class="font-semibold text-white mb-3">Export monitoring history (CSV)</h3>
+    <div class="glass rounded-2xl p-5"><h3 class="font-semibold text-white mb-3">${t("Export monitoring history (CSV)")}</h3>
       <div class="flex flex-wrap gap-3 items-end">
-        <label class="text-xs text-slate-400">Range<select id="exp-range" class="field mt-1"><option value="24h">Last 24 hours</option><option value="7d" selected>Last 7 days</option><option value="30d">Last 30 days</option><option value="custom">Custom</option></select></label>
-        <label class="text-xs text-slate-400">From<input id="exp-start" type="date" class="field mt-1"></label>
-        <label class="text-xs text-slate-400">To<input id="exp-end" type="date" class="field mt-1"></label>
-        <label class="text-xs text-slate-400">System<select id="exp-sys" class="field mt-1"><option value="">All systems</option>${state.admin.systems.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></label>
-        <button id="exp-go" class="btn btn-primary"><i data-lucide="download" class="w-4 h-4"></i>Download CSV</button>
+        <label class="text-xs text-slate-400">${t("Range")}<select id="exp-range" class="field mt-1"><option value="24h">${t("Last 24 hours")}</option><option value="7d" selected>${t("Last 7 days")}</option><option value="30d">${t("Last 30 days")}</option><option value="custom">${t("Custom")}</option></select></label>
+        <label class="text-xs text-slate-400">${t("From")}<input id="exp-start" type="date" class="field mt-1"></label>
+        <label class="text-xs text-slate-400">${t("To")}<input id="exp-end" type="date" class="field mt-1"></label>
+        <label class="text-xs text-slate-400">${t("System")}<select id="exp-sys" class="field mt-1"><option value="">${t("All systems")}</option>${state.admin.systems.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></label>
+        <button id="exp-go" class="btn btn-primary"><i data-lucide="download" class="w-4 h-4"></i>${t("Download CSV")}</button>
       </div></div>
-    <div class="glass rounded-2xl p-5"><div class="flex flex-wrap gap-3 items-center justify-between mb-3"><h3 class="font-semibold text-white">System logs</h3>
-      <div class="flex gap-2"><select id="log-kind" class="field"><option value="logs">Monitoring Logs</option><option value="events">System Events</option><option value="audit">Audit Log</option></select>
+    <div class="glass rounded-2xl p-5"><div class="flex flex-wrap gap-3 items-center justify-between mb-3"><h3 class="font-semibold text-white">${t("System logs")}</h3>
+      <div class="flex gap-2"><select id="log-kind" class="field"><option value="logs">${t("Monitoring Logs")}</option><option value="events">${t("System Events")}</option><option value="audit">${t("Audit Log")}</option></select>
       <select id="log-limit" class="field"><option>100</option><option selected>200</option><option>500</option><option>1000</option></select>
-      <button id="log-load" class="btn btn-ghost"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Load</button></div></div>
+      <button id="log-load" class="btn btn-ghost"><i data-lucide="refresh-cw" class="w-4 h-4"></i>${t("Load")}</button></div></div>
       <div id="log-table" class="scroll-x scroll-y"></div></div></div>`;
   const loadLogs = async () => {
     $('#log-table').innerHTML = '<div class="skeleton h-40"></div>';
     try { const r = await api('adminGetLogs', $('#log-kind').value, $('#log-limit').value);
       $('#log-table').innerHTML = r.rows.length ? `<table class="data w-full"><thead><tr>${r.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${r.rows.map((row) =>
         `<tr>${r.headers.map((h, i) => `<td class="${i === 0 ? 'whitespace-nowrap text-slate-400' : ''} break-words max-w-xs">${esc(i === 0 ? fmtTime(row[h]) : row[h])}</td>`).join('')}</tr>`).join('')}</tbody></table>`
-        : '<p class="text-sm text-slate-500 text-center py-8">No rows yet.</p>';
+        : `<p class="text-sm text-slate-500 text-center py-8">${t("No rows yet.")}</p>`;
     } catch (e) { $('#log-table').innerHTML = `<p class="text-red-300 text-sm">${esc(e.message)}</p>`; }
   };
   $('#log-load').onclick = loadLogs; $('#log-kind').onchange = loadLogs; loadLogs();
   $('#exp-go').onclick = async () => {
     const params = { range: $('#exp-range').value, start: $('#exp-start').value, end: $('#exp-end').value, systemId: $('#exp-sys').value };
-    if (params.range === 'custom' && (!params.start || !params.end)) { toast('warning', 'Choose start and end dates'); return; }
+    if (params.range === 'custom' && (!params.start || !params.end)) { toast('warning', t('Choose start and end dates')); return; }
     const b = $('#exp-go'); b.disabled = true;
     try { const r = await api('adminExportCsv', params);
       const blob = new Blob([r.csv], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = r.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      toast('success', `Exported ${r.rows} rows`);
+      toast('success', L(`ส่งออกแล้ว ${r.rows} แถว`, `Exported ${r.rows} rows`));
     } catch (e) { toast('error', e.message); }
     b.disabled = false;
   };
@@ -764,7 +787,7 @@ function switchTab(tab) {
   if (tab === 'admin' && !state.data?.user?.isAdmin) return;
   state.tab = tab;
   $$('.tab-btn').forEach((b) => b.classList.toggle('tab-active', b.dataset.tab === tab));
-  ['dashboard', 'analytics', 'admin'].forEach((t) => $('#tab-' + t).classList.toggle('hidden', t !== tab));
+  ['dashboard', 'analytics', 'admin'].forEach((name) => $('#tab-' + name).classList.toggle('hidden', name !== tab));
   if (tab === 'analytics') loadAnalytics();
   if (tab === 'admin') loadAdmin();
 }
@@ -782,16 +805,23 @@ function bindEvents() {
   $('#analytics-system').addEventListener('change', loadAnalytics);
   ['#search', '#filter-category', '#filter-status', '#sort'].forEach((s) => $(s).addEventListener(s === '#search' ? 'input' : 'change', renderCards));
   $('#refresh-all').addEventListener('click', refreshAll);
+  $('#lang-toggle').addEventListener('click', () => {
+    LANG = LANG === 'th' ? 'en' : 'th'; store.set('ace.lang', LANG); applyStatic();
+    if (state.data) { renderHeader(); renderSummary(); renderFilters(); renderCards(); }
+    if (state.tab === 'analytics' && state.analytics) renderAnalytics();
+    if (state.tab === 'admin' && state.admin) renderAdmin();
+    icons();
+  });
   $('#auto-refresh-toggle').addEventListener('click', () => {
-    state.autoRefresh = !state.autoRefresh; localStorage.setItem('ace.autoRefresh', state.autoRefresh ? 'on' : 'off');
+    state.autoRefresh = !state.autoRefresh; store.set('ace.autoRefresh', state.autoRefresh ? 'on' : 'off');
     $('#auto-refresh-toggle').classList.toggle('on', state.autoRefresh); scheduleAutoRefresh();
-    toast('info', state.autoRefresh ? `Auto refresh on (every ${state.data?.refreshSeconds || 60}s)` : 'Auto refresh off');
+    toast('info', state.autoRefresh ? L(`เปิดรีเฟรชอัตโนมัติ (ทุก ${state.data?.refreshSeconds || 60} วินาที)`, `Auto refresh on (every ${state.data?.refreshSeconds || 60}s)`) : t('Auto refresh off'));
   });
   $('#auto-monitor-toggle').addEventListener('click', async () => {
     if (!state.data?.user?.isAdmin) return;
     const turnOn = !state.data.engine.autoMonitoring;
-    if (!turnOn && !await confirmBox('Stop automatic monitoring?', 'Scheduled checks and alerts will stop until it is turned back on.', 'Stop', true)) return;
-    try { state.data.engine = await api('adminSetAutoMonitoring', turnOn); renderHeader(); toast('success', turnOn ? 'Automatic monitoring on' : 'Automatic monitoring off'); }
+    if (!turnOn && !await confirmBox(t(t('Stop automatic monitoring?')), t('Scheduled checks and alerts will stop until it is turned back on.'), t('Stop'), true)) return;
+    try { state.data.engine = await api('adminSetAutoMonitoring', turnOn); renderHeader(); toast('success', turnOn ? t('Automatic monitoring on') : t('Automatic monitoring off')); }
     catch (e) { toast('error', e.message); }
   });
   $('#modal-close').addEventListener('click', closeModal);
@@ -803,7 +833,7 @@ function bindEvents() {
 }
 
 // ----------------------------------------------------------------- boot
-bindEvents(); renderSummary(); renderCards(); tickClock(); setInterval(tickClock, 1000); icons();
+applyStatic(); bindEvents(); renderSummary(); renderCards(); tickClock(); setInterval(tickClock, 1000); icons();
 loadDashboard();
 </script>
 </body>

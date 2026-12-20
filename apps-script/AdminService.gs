@@ -95,31 +95,31 @@ function adminSaveSettings(values) {
         clean[key] = v === true || v === 'true';
       } else if (def.type === 'int') {
         var n = parseInt(v, 10);
-        if (isNaN(n) || n < def.min || n > def.max) errors.push(key + ' must be between ' + def.min + ' and ' + def.max + '.');
+        if (isNaN(n) || n < def.min || n > def.max) errors.push(key + ' ต้องอยู่ระหว่าง ' + def.min + ' ถึง ' + def.max);
         else clean[key] = n;
       } else if (def.type === 'enum') {
         var m = parseInt(v, 10);
-        if (def.options.indexOf(m) === -1) errors.push(key + ' must be one of ' + def.options.join(', ') + '.');
+        if (def.options.indexOf(m) === -1) errors.push(key + ' ต้องเป็นค่าใดค่าหนึ่งใน ' + def.options.join(', '));
         else clean[key] = m;
       } else if (def.type === 'emails') {
         var list = String(v || '').split(/[,;\s]+/).map(function (s) { return s.trim(); }).filter(String);
         var bad = list.filter(function (s) { return !/^[^@\s<>"]+@[^@\s<>"]+\.[a-z]{2,}$/i.test(s); });
-        if (bad.length) errors.push('Invalid e-mail address: ' + bad.join(', '));
-        else if (list.length > 50) errors.push('At most 50 alert recipients.');
+        if (bad.length) errors.push('อีเมลไม่ถูกต้อง: ' + bad.join(', '));
+        else if (list.length > 50) errors.push('ผู้รับการแจ้งเตือนได้สูงสุด 50 อีเมล');
         else clean[key] = list.join(',');
       } else if (def.type === 'hosts') {
         var hosts = String(v || '').split(/[,\s]+/).map(function (s) { return s.trim().toLowerCase(); }).filter(String);
         var badHosts = hosts.filter(function (h) {
           return !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(h) || /^\d+(\.\d+)*$/.test(h);
         });
-        if (!hosts.length) errors.push('At least one allowed host is required.');
-        else if (badHosts.length) errors.push('Invalid host name: ' + badHosts.join(', '));
+        if (!hosts.length) errors.push('ต้องมีโดเมนที่อนุญาตอย่างน้อย 1 รายการ');
+        else if (badHosts.length) errors.push('ชื่อโดเมนไม่ถูกต้อง: ' + badHosts.join(', '));
         else clean[key] = hosts.join(',');
       } else {
         clean[key] = String(v || '').substring(0, 500);
       }
     });
-    if (errors.length) throw new Error(errors.join(' '));
+    if (errors.length) throw userError_(errors.join(' '));
     var before = DatabaseService.getSettings();
     var after = DatabaseService.saveSettings(clean);
     var trig = null;
@@ -172,10 +172,10 @@ function adminExportCsv(params) {
 function adminSendTestAlert() {
   try {
     var access = requireAdmin_();
-    rateLimit_('TEST_ALERT', 30, 'Please wait 30 seconds between test alerts.');
+    rateLimit_('TEST_ALERT', 30, 'กรุณารอ 30 วินาทีก่อนส่งการแจ้งเตือนทดสอบอีกครั้ง');
     var settings = DatabaseService.getSettings();
     var res = AlertService.send([{ systemId: 'test', systemName: 'Test', url: '', type: 'TEST',
-      message: '✅ Test alert from ACE LIVE Monitoring, requested by ' + (access.email || 'admin') + '.' }], settings);
+      message: '✅ ทดสอบการแจ้งเตือนจาก ACE LIVE Monitoring โดย ' + (access.email || 'admin') + '.' }], settings);
     DatabaseService.audit(access.email, 'TEST_ALERT', '', res);
     return res;
   } catch (e) { throw safeError_(e); }

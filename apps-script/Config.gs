@@ -22,7 +22,7 @@
 var APP = {
   NAME: 'ACE LIVE SYSTEM MONITORING',
   SUBTITLE: 'System Monitoring Portal',
-  VERSION: '1.0.0',
+  VERSION: '1.1.0',
   TIMEZONE: 'Asia/Bangkok'
 };
 
@@ -173,3 +173,14 @@ var SEED_SYSTEMS = [
   { id: 'ace-live-central', name: 'ACE LIVE CENTRAL', description: 'ACE LIVE Central Management System', category: 'Central',
     url: 'https://script.google.com/a/macros/g.isma.ac.th/s/AKfycbzc3QvWlE2uA5SD5AvuBLbYW-WamCNpYBHOVp8oPawKNB2mkHGJfWSfrrSefEZV-Jvn/exec' }
 ];
+
+/**
+ * Creates an error whose message is safe to show to users (Thai text).
+ * Code.gs → safeError_() passes these through; any other error is replaced
+ * with a generic message so internal details never reach the browser.
+ */
+function userError_(message) {
+  var e = new Error(message);
+  e.userFacing = true;
+  return e;
+}

@@ -43,7 +43,7 @@ var MonitoringService = {
     opts = opts || {};
     var lock = LockService.getScriptLock();
     if (!lock.tryLock(ENGINE.LOCK_WAIT_MS)) {
-      return { skipped: true, reason: 'Another monitoring run is already in progress. Try again in a moment.' };
+      return { skipped: true, reason: 'กำลังตรวจสอบอยู่ กรุณาลองใหม่อีกครั้งในอีกสักครู่' };
     }
     var started = Date.now();
     var props = PropertiesService.getScriptProperties();
@@ -119,9 +119,9 @@ var MonitoringService = {
       var msg = String(e && e.message ? e.message : e);
       props.setProperty(PROPERTY_KEYS.ENGINE_LAST_ERROR, JSON.stringify({ at: new Date().toISOString(), message: msg }));
       try {
-        DatabaseService.appendEvents([[new Date(), '', EVENT_TYPE.ENGINE_ERROR, '', '', 'Monitoring run failed: ' + msg]]);
+        DatabaseService.appendEvents([[new Date(), '', EVENT_TYPE.ENGINE_ERROR, '', '', 'การตรวจสอบรอบนี้ล้มเหลว: ' + msg]]);
       } catch (ignore) { /* database may be the failure */ }
-      console.error('Monitoring run failed: ' + (e && e.stack ? e.stack : msg));
+      console.error('การตรวจสอบรอบนี้ล้มเหลว: ' + (e && e.stack ? e.stack : msg));
       throw e;
     } finally {
       lock.releaseLock();
@@ -147,18 +147,18 @@ var MonitoringService = {
       if (health.healthy) {
         result.status = STATUS.ONLINE;
         result.healthVerified = true;
-        result.detail = 'Health check passed' + (health.detail ? ' (' + health.detail + ')' : '') +
-          (main.status !== STATUS.ONLINE ? '. Main URL: ' + main.status + ' — ' + main.detail : '');
+        result.detail = 'Health check ผ่าน' + (health.detail ? ' (' + health.detail + ')' : '') +
+          (main.status !== STATUS.ONLINE ? ' | URL หลัก: ' + main.status + ' — ' + main.detail : '');
         if (result.responseTime === null) result.responseTime = health.responseTime;
       } else if (health.status === STATUS.ACCESS_RESTRICTED) {
         // Health endpoint itself is behind sign-in: fall back to main result.
-        result.detail = main.detail + ' | Health endpoint requires sign-in — deploy it with access "Anyone".';
+        result.detail = main.detail + ' | Health endpoint ต้องล็อกอิน — ให้ Deploy เป็น "Anyone"';
       } else if (health.status === STATUS.OFFLINE && DOWN_STATUSES.concat([STATUS.UNKNOWN]).indexOf(main.status) !== -1) {
         result.status = STATUS.OFFLINE;
-        result.detail = 'Main URL: ' + main.detail + ' | Health: ' + health.detail;
+        result.detail = 'URL หลัก: ' + main.detail + ' | Health: ' + health.detail;
       } else {
         result.status = STATUS.ERROR;
-        result.detail = 'Health check failed: ' + health.detail;
+        result.detail = 'Health check ไม่ผ่าน: ' + health.detail;
         if (result.httpCode === null) result.httpCode = health.httpCode;
       }
     }
@@ -218,7 +218,7 @@ var MonitoringService = {
       status: st.status || STATUS.UNKNOWN,
       httpCode: st.httpCode === undefined ? null : st.httpCode,
       responseTime: st.responseTime === undefined ? null : st.responseTime,
-      detail: st.detail || (st.status ? '' : 'Not checked yet'),
+      detail: st.detail || (st.status ? '' : 'ยังไม่ได้ตรวจสอบ'),
       healthVerified: !!st.healthVerified,
       lastChecked: st.lastChecked || null,
       lastSuccess: st.lastSuccess || null,
@@ -259,7 +259,7 @@ var MonitoringService = {
     if (first.retryable) {
       Utilities.sleep(ENGINE.RETRY_DELAY_MS);
       var second = this.probeUrl_(url, timeoutMs, settings);
-      second.detail = second.detail + (second.status === first.status ? ' (confirmed on retry)' : ' (first attempt: ' + first.detail + ')');
+      second.detail = second.detail + (second.status === first.status ? ' (ยืนยันจากการตรวจซ้ำ)' : ' (ครั้งแรก: ' + first.detail + ')');
       return second;
     }
     return first;
@@ -287,20 +287,20 @@ var MonitoringService = {
           var headers = resp.getHeaders();
           var location = headers.Location || headers.location || '';
           if (!location) {
-            return this.finish_(STATUS.ERROR, code, t0, timeoutMs, 'HTTP ' + code + ' redirect without Location header');
+            return this.finish_(STATUS.ERROR, code, t0, timeoutMs, 'HTTP ' + code + ' redirect แต่ไม่มี Location header');
           }
           var next = this.resolveUrl_(current, location);
           if (this.isGoogleLogin_(next)) {
             return this.finish_(STATUS.ACCESS_RESTRICTED, code, t0, timeoutMs,
-              'Redirects to Google sign-in — the app requires login or is limited to a Workspace domain. Reachability confirmed, app health not verified.');
+              'Redirect ไปหน้าล็อกอิน Google — ระบบต้องล็อกอินหรือจำกัดเฉพาะโดเมน (เข้าถึงเซิร์ฟเวอร์ได้ แต่ยังยืนยันการทำงานภายในไม่ได้)');
           }
           var safe = SystemRegistry.checkUrlSafety(next, settings);
           if (!safe.ok) {
-            return this.finish_(STATUS.UNKNOWN, code, t0, timeoutMs, 'Redirect to a host that is not allowed for monitoring (' + this.hostOf_(next) + ')');
+            return this.finish_(STATUS.UNKNOWN, code, t0, timeoutMs, 'Redirect ไปยังโดเมนที่ไม่ได้รับอนุญาต (' + this.hostOf_(next) + ')');
           }
           hops++;
           if (hops > ENGINE.MAX_REDIRECTS) {
-            return this.finish_(STATUS.UNKNOWN, code, t0, timeoutMs, 'Too many redirects');
+            return this.finish_(STATUS.UNKNOWN, code, t0, timeoutMs, 'Redirect มากเกินไป');
           }
           current = next;
           continue;
@@ -326,7 +326,7 @@ var MonitoringService = {
     var elapsed = Date.now() - t0;
     if (elapsed > timeoutMs && (status === STATUS.ONLINE || status === STATUS.ACCESS_RESTRICTED)) {
       return { status: STATUS.OFFLINE, httpCode: code, responseTime: elapsed, retryable: false,
-        detail: 'Responded in ' + elapsed + ' ms, exceeding the configured timeout of ' + timeoutMs + ' ms' };
+        detail: 'ตอบกลับใช้เวลา ' + elapsed + ' ms เกินเวลาที่กำหนด ' + timeoutMs + ' ms' };
     }
     return { status: status, httpCode: code, responseTime: elapsed, detail: detail, retryable: false };
   },
@@ -336,29 +336,29 @@ var MonitoringService = {
     var b = String(body || '');
     if (code >= 200 && code < 300) {
       if (/accounts\.google\.com\/(ServiceLogin|v3\/signin|signin|AccountChooser)/i.test(b) && /<form|identifier|signin/i.test(b)) {
-        return { status: STATUS.ACCESS_RESTRICTED, detail: 'Page is a Google sign-in screen. Reachability confirmed, app health not verified.' };
+        return { status: STATUS.ACCESS_RESTRICTED, detail: 'หน้าเว็บเป็นหน้าล็อกอิน Google (เข้าถึงได้ แต่ยังยืนยันการทำงานภายในไม่ได้)' };
       }
       if (/You need access|You need permission|do not have permission|ไม่มีสิทธิ์|ต้องได้รับสิทธิ์/i.test(b)) {
-        return { status: STATUS.ACCESS_RESTRICTED, detail: 'Page reports missing permission for the monitoring account.' };
+        return { status: STATUS.ACCESS_RESTRICTED, detail: 'หน้าเว็บแจ้งว่าบัญชีตรวจสอบไม่มีสิทธิ์เข้าถึง' };
       }
       if (/Script function not found|Sorry, unable to open the file at this time|ขออภัย ไม่สามารถเปิดไฟล์ได้ในขณะนี้/i.test(b)) {
-        return { status: STATUS.ERROR, detail: 'Apps Script returned an error page (deployment missing, disabled or doGet not found).' };
+        return { status: STATUS.ERROR, detail: 'Apps Script แสดงหน้า Error (Deployment ถูกลบ/ปิด หรือไม่พบ doGet)' };
       }
-      return { status: STATUS.ONLINE, detail: 'Reachable (HTTP ' + code + '). Internal features not verified — add a Health Check URL for full health.' };
+      return { status: STATUS.ONLINE, detail: 'เข้าถึงได้ปกติ (HTTP ' + code + ') — ยังไม่ได้ยืนยันฟังก์ชันภายใน เพิ่ม Health Check URL เพื่อตรวจแบบเต็ม' };
     }
     if (code === 401 || code === 403) {
-      return { status: STATUS.ACCESS_RESTRICTED, detail: 'HTTP ' + code + ' — authentication or permission required.' };
+      return { status: STATUS.ACCESS_RESTRICTED, detail: 'HTTP ' + code + ' — ต้องยืนยันตัวตนหรือไม่มีสิทธิ์' };
     }
     if (code === 404 || code === 410) {
-      return { status: STATUS.ERROR, detail: 'HTTP ' + code + ' — deployment not found (removed or URL changed?).' };
+      return { status: STATUS.ERROR, detail: 'HTTP ' + code + ' — ไม่พบ Deployment (อาจถูกลบหรือเปลี่ยน URL)' };
     }
     if (code === 429) {
-      return { status: STATUS.UNKNOWN, detail: 'HTTP 429 — rate limited, result not reliable.' };
+      return { status: STATUS.UNKNOWN, detail: 'HTTP 429 — ถูกจำกัดความถี่ ผลตรวจไม่แน่นอน' };
     }
     if (code >= 500) {
-      return { status: STATUS.ERROR, detail: 'HTTP ' + code + ' — server error.' };
+      return { status: STATUS.ERROR, detail: 'HTTP ' + code + ' — เซิร์ฟเวอร์ผิดพลาด' };
     }
-    return { status: STATUS.ERROR, detail: 'Unexpected HTTP ' + code + '.' };
+    return { status: STATUS.ERROR, detail: 'HTTP ' + code + ' ที่ไม่คาดคิด' };
   },
 
   /** Classification of a UrlFetchApp exception. */
@@ -366,12 +366,12 @@ var MonitoringService = {
     var msg = String(e && e.message ? e.message : e);
     var short = msg.replace(/https?:\/\/\S+/g, '[url]').substring(0, 200);
     if (/Service invoked too many times|Bandwidth quota|quota/i.test(msg)) {
-      return { status: STATUS.UNKNOWN, retryable: false, detail: 'Apps Script UrlFetch quota reached — check skipped: ' + short };
+      return { status: STATUS.UNKNOWN, retryable: false, detail: 'โควตา UrlFetch ของ Apps Script เต็ม — ข้ามการตรวจ: ' + short };
     }
     if (/timed? ?out|timeout|DNS|Address unavailable|unreachable|refused|reset|SSL|certificate|handshake|Network|Unexpected error/i.test(msg)) {
-      return { status: STATUS.OFFLINE, retryable: true, detail: 'Connection failed: ' + short };
+      return { status: STATUS.OFFLINE, retryable: true, detail: 'เชื่อมต่อไม่ได้: ' + short };
     }
-    return { status: STATUS.UNKNOWN, retryable: true, detail: 'Monitoring request failed: ' + short };
+    return { status: STATUS.UNKNOWN, retryable: true, detail: 'การตรวจสอบล้มเหลว: ' + short };
   },
 
   /**
@@ -394,11 +394,11 @@ var MonitoringService = {
         ok = ['ok', 'healthy', 'up', 'pass'].indexOf(st) !== -1;
         detail = json.message ? String(json.message).substring(0, 200) : (st ? 'status=' + st : '');
       } catch (parseErr) {
-        detail = 'Unexpected health response (expected "OK" or JSON {"status":"ok"})';
+        detail = 'Health response ไม่ถูกรูปแบบ (ต้องเป็น "OK" หรือ JSON {"status":"ok"})';
       }
     }
     return { healthy: ok, status: ok ? STATUS.ONLINE : STATUS.ERROR, httpCode: r.httpCode, responseTime: r.responseTime,
-      detail: ok ? detail : (detail || 'Health endpoint reported a failure') };
+      detail: ok ? detail : (detail || 'Health endpoint รายงานว่าทำงานผิดปกติ') };
   },
 
   isGoogleLogin_: function (url) {

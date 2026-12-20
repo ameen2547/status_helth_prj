@@ -106,7 +106,7 @@ var SystemRegistry = {
       timeoutMs: parseInt(input.timeoutMs, 10),
       healthCheckUrl: str(input.healthCheckUrl, 2048)
     };
-    if (!out.name) errors.push('Name is required.');
+    if (!out.name) errors.push('กรุณาระบุชื่อระบบ');
     var urlCheck = this.checkUrlSafety(out.url, settings);
     if (!urlCheck.ok) errors.push('URL: ' + urlCheck.reason);
     if (out.healthCheckUrl) {
@@ -114,15 +114,15 @@ var SystemRegistry = {
       if (!hc.ok) errors.push('Health Check URL: ' + hc.reason);
     }
     if (isNaN(out.checkIntervalMinutes)) out.checkIntervalMinutes = settings.defaultCheckIntervalMinutes;
-    if (out.checkIntervalMinutes < 1 || out.checkIntervalMinutes > 1440) errors.push('Check interval must be 1–1440 minutes.');
+    if (out.checkIntervalMinutes < 1 || out.checkIntervalMinutes > 1440) errors.push('รอบการตรวจต้องอยู่ระหว่าง 1–1440 นาที');
     if (isNaN(out.timeoutMs)) out.timeoutMs = settings.defaultTimeoutMs;
-    if (out.timeoutMs < 1000 || out.timeoutMs > 60000) errors.push('Timeout must be 1000–60000 ms (UrlFetchApp hard limit is ~60 s).');
+    if (out.timeoutMs < 1000 || out.timeoutMs > 60000) errors.push('Timeout ต้องอยู่ระหว่าง 1000–60000 ms');
     // Duplicate URL protection.
     this.getAll().forEach(function (s) {
       if (existing && s.id === existing.id) return;
-      if (s.url === out.url) errors.push('This URL is already registered as "' + s.name + '".');
+      if (s.url === out.url) errors.push('URL นี้ลงทะเบียนแล้วในชื่อ "' + s.name + '"');
     });
-    if (errors.length) throw new Error(errors.join(' '));
+    if (errors.length) throw userError_(errors.join(' '));
     return out;
   },
 
@@ -131,30 +131,30 @@ var SystemRegistry = {
    * GAS has no URL class, so the URL is parsed with a strict regex.
    */
   checkUrlSafety: function (url, settings) {
-    if (!url) return { ok: false, reason: 'is required.' };
-    if (url.length > 2048) return { ok: false, reason: 'is too long.' };
-    if (/\s/.test(url)) return { ok: false, reason: 'must not contain spaces.' };
+    if (!url) return { ok: false, reason: 'จำเป็นต้องระบุ' };
+    if (url.length > 2048) return { ok: false, reason: 'ยาวเกินไป' };
+    if (/\s/.test(url)) return { ok: false, reason: 'ห้ามมีช่องว่าง' };
     var m = /^https:\/\/([^\/?#]+)(\/[^#]*)?$/i.exec(url);
-    if (!m) return { ok: false, reason: 'must be an absolute https:// URL.' };
+    if (!m) return { ok: false, reason: 'ต้องเป็น URL แบบเต็มที่ขึ้นต้นด้วย https://' };
     var authority = m[1].toLowerCase();
-    if (authority.indexOf('@') !== -1) return { ok: false, reason: 'must not contain credentials.' };
+    if (authority.indexOf('@') !== -1) return { ok: false, reason: 'ห้ามมีชื่อผู้ใช้/รหัสผ่านใน URL' };
     var host = authority;
     var portMatch = /^(.*):(\d+)$/.exec(authority);
     if (portMatch) {
-      if (portMatch[2] !== '443') return { ok: false, reason: 'custom ports are not allowed.' };
+      if (portMatch[2] !== '443') return { ok: false, reason: 'ไม่อนุญาตให้ระบุพอร์ต' };
       host = portMatch[1];
     }
     if (/^\[.*\]$/.test(host) || /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || /^\d+$/.test(host) || /^0x/i.test(host)) {
-      return { ok: false, reason: 'IP address hosts are not allowed.' };
+      return { ok: false, reason: 'ไม่อนุญาตให้ใช้ IP address' };
     }
     if (host === 'localhost' || /\.(local|internal|localhost|lan|intranet)$/.test(host) || host.indexOf('.') === -1) {
-      return { ok: false, reason: 'internal hostnames are not allowed.' };
+      return { ok: false, reason: 'ไม่อนุญาตให้ใช้ชื่อโฮสต์ภายใน' };
     }
     var allowed = String((settings || DatabaseService.getSettings()).allowedUrlHosts || '')
       .split(',').map(function (h) { return h.trim().toLowerCase(); }).filter(String);
     var hostOk = allowed.some(function (a) { return host === a || host.slice(-(a.length + 1)) === '.' + a; });
     if (!hostOk) {
-      return { ok: false, reason: 'host "' + host + '" is not in the allowed host list (' + allowed.join(', ') + '). An admin can extend it in Settings.' };
+      return { ok: false, reason: 'โดเมน "' + host + '" ไม่อยู่ในรายการที่อนุญาต (' + allowed.join(', ') + ') ผู้ดูแลสามารถเพิ่มได้ในหน้าตั้งค่า' };
     }
     return { ok: true, host: host };
   },
@@ -182,7 +182,7 @@ var SystemRegistry = {
 
   update: function (id, input) {
     var existing = this.getById(id);
-    if (!existing) throw new Error('System not found: ' + id);
+    if (!existing) throw userError_('ไม่พบระบบ: ' + id);
     var clean = this.validate(input, existing);
     var row = this.findRow_(id);
     var created = existing.createdAt ? new Date(existing.createdAt) : new Date();
@@ -194,7 +194,7 @@ var SystemRegistry = {
 
   setEnabled: function (id, enabled) {
     var existing = this.getById(id);
-    if (!existing) throw new Error('System not found: ' + id);
+    if (!existing) throw userError_('ไม่พบระบบ: ' + id);
     var row = this.findRow_(id);
     var sheet = DatabaseService.getSheet(SHEETS.SYSTEMS);
     sheet.getRange(row, 6).setValue(!!enabled);
@@ -205,7 +205,7 @@ var SystemRegistry = {
 
   remove: function (id) {
     var existing = this.getById(id);
-    if (!existing) throw new Error('System not found: ' + id);
+    if (!existing) throw userError_('ไม่พบระบบ: ' + id);
     DatabaseService.deleteRow(SHEETS.SYSTEMS, this.findRow_(id));
     PropertiesService.getScriptProperties().deleteProperty(PROPERTY_KEYS.STATE_PREFIX + id);
     this.clearCache();

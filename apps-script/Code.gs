@@ -24,7 +24,7 @@ function doGet(e) {
   if (!access.viewer) {
     return HtmlService.createHtmlOutput(
       '<div style="font-family:sans-serif;background:#070a12;color:#e2e8f0;min-height:100vh;display:flex;align-items:center;justify-content:center">' +
-      '<div style="text-align:center"><h2>Access denied</h2><p>Your account is not allowed to view the ACE LIVE monitoring portal.</p></div></div>')
+      '<div style="text-align:center"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p>บัญชีของคุณไม่ได้รับอนุญาตให้ใช้งาน ACE LIVE Monitoring Portal</p></div></div>')
       .setTitle('ACE LIVE | Access denied');
   }
   return HtmlService.createTemplateFromFile('Index').evaluate()
@@ -62,20 +62,20 @@ function getAccess_() {
 
 function requireViewer_() {
   var a = getAccess_();
-  if (!a.viewer) throw new Error('Access denied.');
+  if (!a.viewer) throw userError_('ไม่มีสิทธิ์เข้าถึง (Access denied)');
   return a;
 }
 
 function requireAdmin_() {
   var a = getAccess_();
-  if (!a.admin) throw new Error('Admin permission required.');
+  if (!a.admin) throw userError_('ต้องเป็นผู้ดูแลระบบ (Admin permission required)');
   return a;
 }
 
 /** Simple per-key rate limit using CacheService. Throws if hit. */
 function rateLimit_(key, seconds, message) {
   var cache = CacheService.getScriptCache();
-  if (cache.get('RL_' + key)) throw new Error(message);
+  if (cache.get('RL_' + key)) throw userError_(message);
   cache.put('RL_' + key, '1', seconds);
 }
 
@@ -83,10 +83,31 @@ function rateLimit_(key, seconds, message) {
 function safeError_(e) {
   var msg = String(e && e.message ? e.message : e);
   console.error(msg + (e && e.stack ? '\n' + e.stack : ''));
-  if (e && e.userFacing || /Access denied|Admin permission|Too many|already|in progress|wait|seconds ago|not found|must|required|Invalid|allowed|limited|URL|Name|Timeout|interval|range|e-mail|host/i.test(msg)) {
-    return new Error(msg);
+  if (e && e.userFacing) return new Error(msg);
+  if (/Header mismatch|Cannot open monitoring database/.test(msg)) {
+    return new Error('ฐานข้อมูลมีปัญหา: ' + msg);
   }
-  return new Error('Server error. Details were written to the execution log.');
+  return new Error('เกิดข้อผิดพลาดที่เซิร์ฟเวอร์ (รายละเอียดอยู่ใน Execution log)');
+}
+
+/**
+ * Makes sure the database exists. Runs the full initialisation once (first
+ * open after deployment) so the portal works even if setupPortal() was never
+ * run. Cheap afterwards: a single Script Properties read.
+ */
+function ensureInitialized_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('DB_READY') === APP.VERSION) return false;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (props.getProperty('DB_READY') === APP.VERSION) return false;
+    DatabaseService.initialize();
+    props.setProperty('DB_READY', APP.VERSION);
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // ===================================================================== CLIENT API (viewer)
@@ -95,6 +116,7 @@ function safeError_(e) {
 function getDashboardData() {
   try {
     var access = requireViewer_();
+    ensureInitialized_();
     var settings = DatabaseService.getSettings();
     var systems = MonitoringService.getSystemsWithState();
     if (!access.admin) systems = systems.filter(function (s) { return s.enabled; });
@@ -141,11 +163,11 @@ function checkSystemNow(systemId) {
   try {
     var access = requireViewer_();
     var sys = SystemRegistry.getById(String(systemId));
-    if (!sys) throw new Error('System not found.');
-    if (!sys.enabled && !access.admin) throw new Error('System not found.');
-    rateLimit_('SYS_' + sys.id, ENGINE.MANUAL_SYSTEM_COOLDOWN_SEC, 'Too many checks — please wait ' + ENGINE.MANUAL_SYSTEM_COOLDOWN_SEC + ' seconds.');
+    if (!sys) throw userError_('ไม่พบระบบนี้');
+    if (!sys.enabled && !access.admin) throw userError_('ไม่พบระบบนี้');
+    rateLimit_('SYS_' + sys.id, ENGINE.MANUAL_SYSTEM_COOLDOWN_SEC, 'ตรวจถี่เกินไป กรุณารอ ' + ENGINE.MANUAL_SYSTEM_COOLDOWN_SEC + ' วินาที');
     var res = MonitoringService.runCycle({ manual: true, systemIds: [sys.id] });
-    if (res.skipped) throw new Error(res.reason);
+    if (res.skipped) throw userError_(res.reason);
     return res.results[0];
   } catch (e) { throw safeError_(e); }
 }
@@ -155,10 +177,10 @@ function refreshAllSystems() {
   try {
     var access = requireViewer_();
     if (!access.admin) {
-      rateLimit_('ALL', ENGINE.MANUAL_ALL_COOLDOWN_SEC, 'A full refresh ran less than ' + ENGINE.MANUAL_ALL_COOLDOWN_SEC + ' seconds ago. Showing latest results.');
+      rateLimit_('ALL', ENGINE.MANUAL_ALL_COOLDOWN_SEC, 'เพิ่งตรวจทั้งหมดไปเมื่อไม่ถึง ' + ENGINE.MANUAL_ALL_COOLDOWN_SEC + ' วินาทีที่แล้ว กำลังแสดงผลล่าสุด');
     }
     var res = MonitoringService.runCycle({ manual: true });
-    if (res.skipped) throw new Error(res.reason);
+    if (res.skipped) throw userError_(res.reason);
     return res.summary;
   } catch (e) { throw safeError_(e); }
 }
@@ -183,7 +205,7 @@ function getSystemDetails(systemId) {
     var access = requireViewer_();
     var id = String(systemId);
     var sys = MonitoringService.getSystemsWithState().filter(function (s) { return s.id === id; })[0];
-    if (!sys || (!sys.enabled && !access.admin)) throw new Error('System not found.');
+    if (!sys || (!sys.enabled && !access.admin)) throw userError_('ไม่พบระบบนี้');
     var analytics = AnalyticsService.getAnalytics({ range: '7d', systemId: id });
     var history = AnalyticsService.getHistory({ range: '7d', systemId: id, limit: 50 });
     return { system: sys, stats: analytics.overall, series: analytics.series, incidents: analytics.incidents, history: history.rows };
@@ -206,6 +228,7 @@ function getAnalytics(params) {
 function setupPortal() {
   var access = requireAdmin_();
   var init = DatabaseService.initialize();
+  PropertiesService.getScriptProperties().setProperty('DB_READY', APP.VERSION);
   var trig = installTrigger_();
   var first = MonitoringService.runCycle({ manual: true });
   DatabaseService.audit(access.email, 'SETUP_PORTAL', '', { spreadsheet: init.spreadsheetId, trigger: trig });
@@ -274,7 +297,8 @@ function removeTriggers_() {
 function monitoringTriggerHandler(e) {
   var uid = e && e.triggerUid ? String(e.triggerUid) : '';
   var genuine = !!uid && ScriptApp.getProjectTriggers().some(function (t) { return t.getUniqueId() === uid; });
-  if (!genuine) throw new Error('monitoringTriggerHandler may only be run by its time-driven trigger.');
+  if (!genuine) throw new Error('monitoringTriggerHandler ใช้ได้เฉพาะจาก Trigger ตามเวลาเท่านั้น');
+  ensureInitialized_();
   MonitoringService.runCycle({ scheduled: true });
   dailyMaintenance_();
 }
