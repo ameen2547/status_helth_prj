@@ -22,7 +22,7 @@
 var APP = {
   NAME: 'ACE LIVE SYSTEM MONITORING',
   SUBTITLE: 'System Monitoring Portal',
-  VERSION: '1.1.0',
+  VERSION: '1.2.0',
   TIMEZONE: 'Asia/Bangkok'
 };
 
@@ -65,7 +65,7 @@ var SHEETS = {
 var SCHEMAS = {};
 SCHEMAS[SHEETS.SYSTEMS] = [
   'System ID', 'Name', 'URL', 'Description', 'Category', 'Enabled',
-  'Check Interval', 'Timeout', 'Health Check URL', 'Created At', 'Updated At'
+  'Check Interval', 'Timeout', 'Health Check URL', 'Created At', 'Updated At', 'Open Mode'
 ];
 SCHEMAS[SHEETS.LOGS] = [
   'Timestamp', 'System ID', 'System Name', 'Status', 'HTTP Code',
@@ -77,6 +77,9 @@ SCHEMAS[SHEETS.EVENTS] = [
 ];
 SCHEMAS[SHEETS.SETTINGS] = ['Key', 'Value', 'Description', 'Updated At'];
 SCHEMAS[SHEETS.AUDIT] = ['Timestamp', 'User', 'Action', 'Target', 'Details'];
+
+/** How an app opens from the Apps page: inside the portal (iframe) or in a new tab. */
+var OPEN_MODES = ['embed', 'newtab'];
 
 /** Event types written to System Events. */
 var EVENT_TYPE = {

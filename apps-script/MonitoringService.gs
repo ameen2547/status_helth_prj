@@ -215,6 +215,7 @@ var MonitoringService = {
       id: sys.id, name: sys.name, url: sys.url, description: sys.description, category: sys.category,
       enabled: sys.enabled, checkIntervalMinutes: sys.checkIntervalMinutes, timeoutMs: sys.timeoutMs,
       hasHealthCheck: !!sys.healthCheckUrl,
+      openMode: sys.openMode || 'embed',
       status: st.status || STATUS.UNKNOWN,
       httpCode: st.httpCode === undefined ? null : st.httpCode,
       responseTime: st.responseTime === undefined ? null : st.responseTime,

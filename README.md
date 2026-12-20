@@ -188,3 +188,11 @@ With 9 systems every 5 minutes you get about 2,600 checks/day. Each check makes 
 
 ## 13. Limits of sampling-based uptime
 Availability is calculated from recorded checks only. An outage shorter than the check interval may never be seen. An outage's measured duration is accurate to about ± one interval. UNKNOWN results are left out of the calculation. The availability figure treats ACCESS RESTRICTED as "reachable", while **Verified healthy** counts only ONLINE results. When you report SLAs, use the verified figure for apps that have a health endpoint.
+
+## 14. Apps page — every system in one portal (v1.2)
+The **แอป / Apps** tab lists every enabled system (grouped by category, with its live status dot) and opens it **inside the portal**, so staff can move between all ACE LIVE apps from one place. Up to 4 apps stay loaded at once, so switching back keeps your place.
+
+- An Apps Script web app can only be shown inside another page if **its own** `doGet` allows it. In each app that should open inside the portal, add `.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)` to the `HtmlOutput` it returns, then deploy a new version of that app.
+- Apps that can't be embedded (or that need a separate sign-in) can be set to **Open Mode = new tab** in Admin → Systems. The menu then opens them in a new browser tab.
+- Each app still uses its own Google sign-in and permissions. The portal doesn't bypass them.
+- On upgrade from v1.1, the `Systems` sheet gets an extra **Open Mode** column automatically (existing rows default to `embed`).

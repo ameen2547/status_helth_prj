@@ -29,7 +29,7 @@ var SystemRegistry = {
     var now = new Date();
     var rows = SEED_SYSTEMS.map(function (s) {
       return [s.id, s.name, s.url, s.description, s.category, true,
-        settings.defaultCheckIntervalMinutes, settings.defaultTimeoutMs, '', now, now];
+        settings.defaultCheckIntervalMinutes, settings.defaultTimeoutMs, '', now, now, 'embed'];
     });
     DatabaseService.appendRows(SHEETS.SYSTEMS, rows);
     this.clearCache();
@@ -77,6 +77,7 @@ var SystemRegistry = {
       checkIntervalMinutes: Number(r['Check Interval']) || 5,
       timeoutMs: Number(r['Timeout']) || 30000,
       healthCheckUrl: String(r['Health Check URL'] || '').trim(),
+      openMode: OPEN_MODES.indexOf(String(r['Open Mode'] || '').trim()) !== -1 ? String(r['Open Mode']).trim() : 'embed',
       createdAt: toIso(r['Created At']),
       updatedAt: toIso(r['Updated At']),
       _row: r._row
@@ -104,7 +105,8 @@ var SystemRegistry = {
       enabled: input.enabled === undefined ? (existing ? existing.enabled : true) : (input.enabled === true || input.enabled === 'true'),
       checkIntervalMinutes: parseInt(input.checkIntervalMinutes, 10),
       timeoutMs: parseInt(input.timeoutMs, 10),
-      healthCheckUrl: str(input.healthCheckUrl, 2048)
+      healthCheckUrl: str(input.healthCheckUrl, 2048),
+      openMode: OPEN_MODES.indexOf(String(input.openMode)) !== -1 ? String(input.openMode) : (existing ? existing.openMode : 'embed')
     };
     if (!out.name) errors.push('กรุณาระบุชื่อระบบ');
     var urlCheck = this.checkUrlSafety(out.url, settings);
@@ -175,7 +177,7 @@ var SystemRegistry = {
     var id = this.generateId_(clean.name);
     var now = new Date();
     DatabaseService.appendRows(SHEETS.SYSTEMS, [[id, clean.name, clean.url, clean.description, clean.category,
-      clean.enabled, clean.checkIntervalMinutes, clean.timeoutMs, clean.healthCheckUrl, now, now]]);
+      clean.enabled, clean.checkIntervalMinutes, clean.timeoutMs, clean.healthCheckUrl, now, now, clean.openMode]]);
     this.clearCache();
     return this.getById(id);
   },
@@ -187,7 +189,7 @@ var SystemRegistry = {
     var row = this.findRow_(id);
     var created = existing.createdAt ? new Date(existing.createdAt) : new Date();
     DatabaseService.updateRow(SHEETS.SYSTEMS, row, [id, clean.name, clean.url, clean.description, clean.category,
-      clean.enabled, clean.checkIntervalMinutes, clean.timeoutMs, clean.healthCheckUrl, created, new Date()]);
+      clean.enabled, clean.checkIntervalMinutes, clean.timeoutMs, clean.healthCheckUrl, created, new Date(), clean.openMode]);
     this.clearCache();
     return this.getById(id);
   },

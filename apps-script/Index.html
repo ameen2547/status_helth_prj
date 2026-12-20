@@ -100,6 +100,7 @@
   <!-- ============================ TABS ============================ -->
   <nav class="flex gap-2 mb-5 overflow-x-auto">
     <button data-tab="dashboard" class="tab-btn btn btn-ghost tab-active"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span data-i18n>Dashboard</span></button>
+    <button data-tab="apps" class="tab-btn btn btn-ghost"><i data-lucide="layout-grid" class="w-4 h-4"></i><span data-i18n>Apps</span></button>
     <button data-tab="analytics" class="tab-btn btn btn-ghost"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span data-i18n>Analytics</span></button>
     <button data-tab="admin" id="admin-tab-btn" class="tab-btn btn btn-ghost hidden"><i data-lucide="shield-check" class="w-4 h-4"></i><span data-i18n>Admin</span></button>
     <div class="ml-auto hidden sm:flex items-center text-xs text-slate-500 gap-2"><i data-lucide="user" class="w-3.5 h-3.5"></i><span id="user-email">—</span><span id="user-role" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300"></span></div>
@@ -129,6 +130,24 @@
     <div id="cards" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4"></div>
 
     <p class="mt-6 text-xs text-slate-500 leading-relaxed" data-i18n-html="dashboardNote"></p>
+  </section>
+
+  <!-- ============================ APPS (all systems in one portal) ============================ -->
+  <section id="tab-apps" class="hidden">
+    <div class="grid lg:grid-cols-[18rem_minmax(0,1fr)] gap-4">
+      <aside class="glass rounded-2xl p-3 lg:h-[calc(100vh-12rem)] lg:sticky lg:top-4 flex flex-col">
+        <div class="relative mb-3">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
+          <input id="apps-search" class="field pl-9" data-i18n-ph="Search systems…" placeholder="ค้นหาระบบ…" autocomplete="off">
+        </div>
+        <nav id="apps-list" class="flex-1 overflow-y-auto space-y-1 pr-1 max-h-64 lg:max-h-none"></nav>
+      </aside>
+      <div class="glass rounded-2xl flex flex-col min-h-[75vh] lg:h-[calc(100vh-12rem)] overflow-hidden">
+        <div id="app-bar" class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-slate-800"></div>
+        <div id="app-hint" class="hidden px-4 py-2 text-xs bg-amber-500/10 text-amber-200 border-b border-amber-500/20"></div>
+        <div id="app-stage" class="relative flex-1 bg-slate-950/60"></div>
+      </div>
+    </div>
   </section>
 
   <!-- ============================ ANALYTICS ============================ -->
@@ -188,7 +207,7 @@
 'use strict';
 
 /* ----------------------------------------------------------------- i18n (Thai default, English toggle) */
-const I18N_TH = {"Engine:": "สถานะระบบตรวจ:", "Last refresh:": "รีเฟรชล่าสุด:", "Auto Monitoring": "ตรวจอัตโนมัติ", "Auto Refresh": "รีเฟรชอัตโนมัติ", "Refresh All": "ตรวจทั้งหมด", "Dashboard": "แดชบอร์ด", "Analytics": "วิเคราะห์", "Admin": "ผู้ดูแล", "Viewer": "ผู้ชม", "All categories": "ทุกหมวดหมู่", "All statuses": "ทุกสถานะ", "Online": "ออนไลน์", "Offline": "ออฟไลน์", "Error": "ผิดพลาด", "Access Restricted": "จำกัดสิทธิ์", "Unknown": "ไม่ทราบ", "Restricted": "จำกัดสิทธิ์", "Sort: Name": "เรียง: ชื่อ", "Sort: Status (worst first)": "เรียง: สถานะ (แย่สุดก่อน)", "Sort: Response time ↑": "เรียง: เวลาตอบสนอง น้อย→มาก", "Sort: Response time ↓": "เรียง: เวลาตอบสนอง มาก→น้อย", "Sort: Last checked": "เรียง: ตรวจล่าสุด", "Last 24 Hours": "24 ชั่วโมงล่าสุด", "Last 7 Days": "7 วันล่าสุด", "Last 30 Days": "30 วันล่าสุด", "Last 24 hours": "24 ชั่วโมงล่าสุด", "Last 7 days": "7 วันล่าสุด", "Last 30 days": "30 วันล่าสุด", "Custom": "กำหนดเอง", "From": "จาก", "To": "ถึง", "Apply": "ใช้", "All systems": "ทุกระบบ", "Systems": "ระบบ", "Monitoring": "การตรวจสอบ", "Alerts": "การแจ้งเตือน", "Logs &amp; Export": "บันทึก &amp; ส่งออก", "Details": "รายละเอียด", "System Monitoring Portal": "ศูนย์ติดตามสถานะระบบ", "Search systems…": "ค้นหาระบบ…", "Actions": "จัดการ", "Add system": "เพิ่มระบบ", "Alert rules &amp; recipients": "กฎการแจ้งเตือนและผู้รับ", "Alerts fire when a condition starts (not every run), respect the cooldown, and are combined into one message per run.": "แจ้งเตือนเมื่อเกิดเหตุครั้งแรก (ไม่แจ้งซ้ำทุกรอบ) มีช่วงพักการแจ้งเตือน และรวมเป็นข้อความเดียวต่อรอบ", "Apps Script time-driven triggers support 1, 5, 10, 15 or 30 minute intervals. Checks are scheduled samples, not real-time.": "Trigger ของ Apps Script ตั้งได้ทุก 1, 5, 10, 15 หรือ 30 นาที เป็นการตรวจตามรอบ ไม่ใช่แบบเรียลไทม์", "Audit Log": "บันทึกการแก้ไข (Audit)", "Automatic monitoring": "ตรวจอัตโนมัติ", "Availability by period": "อัตราพร้อมใช้งานตามช่วงเวลา", "Availability by system": "อัตราพร้อมใช้งานรายระบบ", "Availability": "อัตราพร้อมใช้งาน", "Avg response": "เวลาตอบสนองเฉลี่ย", "Avg Response": "เวลาตอบสนองเฉลี่ย", "Category": "หมวดหมู่", "Channels": "ช่องทาง", "Check Again": "ตรวจอีกครั้ง", "Check interval (min)": "รอบการตรวจ (นาที)", "Checks": "จำนวนครั้งที่ตรวจ", "Choose a start and end date, then press Apply.": "เลือกวันที่เริ่มต้นและสิ้นสุด แล้วกด \"ใช้\"", "Clear filters": "ล้างตัวกรอง", "Consecutive failures": "ล้มเหลวติดต่อกัน", "Could not load monitoring data": "โหลดข้อมูลการตรวจสอบไม่สำเร็จ", "DISABLED": "ปิดการตรวจ", "Data appears after the first monitoring runs are recorded.": "ข้อมูลจะแสดงหลังจากมีการตรวจสอบรอบแรก", "Delete": "ลบ", "Description": "คำอธิบาย", "Download CSV": "ดาวน์โหลด CSV", "Downtime": "เวลาที่ใช้งานไม่ได้", "Duration": "ระยะเวลา", "Edit": "แก้ไข", "Email (MailApp)": "อีเมล (MailApp)", "Export monitoring history (CSV)": "ส่งออกประวัติการตรวจสอบ (CSV)", "Google Chat webhook": "Google Chat webhook", "HTTP Code": "รหัส HTTP", "HTTP": "HTTP", "Health check": "Health check", "How these numbers are calculated.": "วิธีคำนวณตัวเลขเหล่านี้", "Incident history": "ประวัติเหตุขัดข้อง", "Incidents (7 days)": "เหตุขัดข้อง (7 วัน)", "Install / repair trigger": "ติดตั้ง / ซ่อม Trigger", "Interval / Timeout": "รอบตรวจ / Timeout", "Interval": "รอบตรวจ", "LINE Messaging API": "LINE Messaging API", "Last Checked": "ตรวจล่าสุด", "Last Successful": "สำเร็จล่าสุด", "Last checked": "ตรวจล่าสุด", "Last run duration": "ระยะเวลารอบล่าสุด", "Last run": "รอบล่าสุด", "Last successful": "สำเร็จล่าสุด", "Latest error:": "ข้อผิดพลาดล่าสุด:", "Load": "โหลด", "Managed systems": "ระบบที่ดูแล", "Message": "ข้อความ", "Method": "วิธีตรวจ", "Monitoring Logs": "บันทึกการตรวจสอบ", "Monitoring engine": "ระบบตรวจสอบ", "Monitoring settings": "ตั้งค่าการตรวจสอบ", "Name": "ชื่อ", "No checks recorded in the last 7 days": "ไม่มีข้อมูลการตรวจใน 7 วันที่ผ่านมา", "No errors in this period": "ไม่มีข้อผิดพลาดในช่วงนี้", "No history yet.": "ยังไม่มีประวัติ", "No monitoring data in this period": "ไม่มีข้อมูลการตรวจสอบในช่วงเวลานี้", "No rows yet.": "ยังไม่มีข้อมูล", "No systems match your filters": "ไม่พบระบบที่ตรงกับตัวกรอง", "No systems registered.": "ยังไม่มีระบบที่ลงทะเบียน", "No systems registered": "ยังไม่มีระบบที่ลงทะเบียน", "Ongoing": "ยังไม่แก้ไข", "Open Website": "เปิดเว็บไซต์", "Open database spreadsheet": "เปิดชีตฐานข้อมูล", "Open": "เปิด", "Period": "ช่วงเวลา", "Range": "ช่วงเวลา", "Recent checks": "การตรวจล่าสุด", "Recent errors": "ข้อผิดพลาดล่าสุด", "Remove triggers": "ลบ Trigger", "Response Time": "เวลาตอบสนอง", "Response time trend": "แนวโน้มเวลาตอบสนอง", "Response": "เวลาตอบสนอง", "Retry": "ลองใหม่", "Run monitoring now": "ตรวจสอบตอนนี้", "Save alert settings": "บันทึกการตั้งค่าแจ้งเตือน", "Save settings": "บันทึกการตั้งค่า", "Send test alert": "ส่งการแจ้งเตือนทดสอบ", "Start": "เริ่ม", "Status distribution": "สัดส่วนสถานะ", "Status history (latest checks per system)": "ประวัติสถานะ (การตรวจล่าสุดของแต่ละระบบ)", "Status since": "สถานะนี้ตั้งแต่", "Status": "สถานะ", "Stored in the Settings sheet.": "บันทึกในชีต Settings", "System Events": "เหตุการณ์ระบบ", "System logs": "บันทึกระบบ", "System": "ระบบ", "Time": "เวลา", "Timeout (ms)": "Timeout (ms)", "Timeout": "Timeout", "Trigger frequency": "ความถี่ Trigger", "Triggers installed": "Trigger ที่ติดตั้ง", "Validate database sheets": "ตรวจสอบชีตฐานข้อมูล", "Verified": "ยืนยันแล้ว", "Yes": "มี", "Ask an administrator to register systems.": "ติดต่อผู้ดูแลเพื่อเพิ่มระบบ", "Auto refresh off": "ปิดรีเฟรชอัตโนมัติ", "Automatic monitoring and alerts will stop until a trigger is installed again.": "การตรวจอัตโนมัติและการแจ้งเตือนจะหยุดจนกว่าจะติดตั้ง Trigger ใหม่", "Automatic monitoring off": "ปิดการตรวจอัตโนมัติแล้ว", "Automatic monitoring on": "เปิดการตรวจอัตโนมัติแล้ว", "Automatic monitoring stopped": "หยุดการตรวจอัตโนมัติแล้ว", "Availability %": "พร้อมใช้งาน %", "Availability 24h": "พร้อมใช้งาน 24 ชม.", "Availability 7d": "พร้อมใช้งาน 7 วัน", "Avg response (ms)": "เวลาตอบสนองเฉลี่ย (ms)", "Check": "ตรวจ", "Checking…": "กำลังตรวจ…", "Checks 7d": "ตรวจใน 7 วัน", "Choose start and end dates": "กรุณาเลือกวันที่เริ่มต้นและสิ้นสุด", "Configured": "ตั้งค่าแล้ว", "Confirm": "ยืนยัน", "Continue": "ดำเนินการต่อ", "Database sheets validated": "ตรวจสอบชีตฐานข้อมูลเรียบร้อย", "Disable": "ปิด", "Edit system": "แก้ไขระบบ", "Manual only": "ตรวจด้วยมือเท่านั้น", "Max response": "เวลาตอบสนองสูงสุด", "Monitoring disabled": "ปิดการตรวจระบบนี้แล้ว", "Monitoring enabled": "เปิดการตรวจระบบนี้แล้ว", "Name and URL are required": "กรุณาระบุชื่อและ URL", "No monitoring run has completed yet. Press Refresh All to run the first check.": "ยังไม่มีการตรวจสอบ กด \"ตรวจทั้งหมด\" เพื่อเริ่มตรวจครั้งแรก", "No recipients": "ยังไม่มีผู้รับ", "Not configured": "ยังไม่ตั้งค่า", "Only admins can change automatic monitoring": "เฉพาะผู้ดูแลเท่านั้นที่เปลี่ยนการตรวจอัตโนมัติได้", "Recipients set": "ตั้งผู้รับแล้ว", "Save changes": "บันทึก", "Scheduled checks and alerts will stop until it is turned back on.": "การตรวจตามรอบและการแจ้งเตือนจะหยุดจนกว่าจะเปิดใหม่", "Settings saved": "บันทึกการตั้งค่าแล้ว", "Stop": "หยุด", "System added": "เพิ่มระบบแล้ว", "System deleted": "ลบระบบแล้ว", "System updated": "อัปเดตระบบแล้ว", "This system will no longer be checked or alerted on.": "ระบบนี้จะไม่ถูกตรวจและไม่มีการแจ้งเตือน", "Total Systems": "ระบบทั้งหมด", "Trigger installed": "ติดตั้ง Trigger แล้ว", "Turn the scheduled monitoring trigger on/off": "เปิด/ปิด Trigger ตรวจตามรอบ", "Verified healthy %": "ยืนยันว่าปกติ %", "Verified healthy": "ยืนยันว่าปกติ", "monitored": "กำลังตรวจ", "responding normally": "ตอบสนองปกติ", "unreachable / timeout": "เข้าถึงไม่ได้ / หมดเวลา", "unexpected response": "ตอบกลับผิดปกติ", "sign-in required": "ต้องล็อกอิน", "undetermined": "ระบุไม่ได้", "latest checks": "จากการตรวจล่าสุด", "no data yet": "ยังไม่มีข้อมูล", "never": "ยังไม่เคย", "Are you sure?": "ยืนยันหรือไม่?", "Delete system?": "ลบระบบนี้?", "Disable monitoring?": "ปิดการตรวจระบบนี้?", "Stop automatic monitoring?": "หยุดการตรวจอัตโนมัติ?", "Not checked yet": "ยังไม่ได้ตรวจสอบ", "Close": "ปิด", "Active": "ทำงานอยู่", "every": "ทุก", "min": "นาที", "On": "เปิด", "Off": "ปิด", "Exported": "ส่งออกแล้ว", "rows": "แถว", "checked": "ระบบ", "Checked": "ตรวจแล้ว", "systems in": "ระบบ ใช้เวลา", "Auto refresh on (every": "เปิดรีเฟรชอัตโนมัติ (ทุก", "Monitoring enabled (toggle)": "เปิด", "Logs & Export": "บันทึก & ส่งออก"};
+const I18N_TH = {"Apps": "แอป", "Engine:": "สถานะระบบตรวจ:", "Last refresh:": "รีเฟรชล่าสุด:", "Auto Monitoring": "ตรวจอัตโนมัติ", "Auto Refresh": "รีเฟรชอัตโนมัติ", "Refresh All": "ตรวจทั้งหมด", "Dashboard": "แดชบอร์ด", "Analytics": "วิเคราะห์", "Admin": "ผู้ดูแล", "Viewer": "ผู้ชม", "All categories": "ทุกหมวดหมู่", "All statuses": "ทุกสถานะ", "Online": "ออนไลน์", "Offline": "ออฟไลน์", "Error": "ผิดพลาด", "Access Restricted": "จำกัดสิทธิ์", "Unknown": "ไม่ทราบ", "Restricted": "จำกัดสิทธิ์", "Sort: Name": "เรียง: ชื่อ", "Sort: Status (worst first)": "เรียง: สถานะ (แย่สุดก่อน)", "Sort: Response time ↑": "เรียง: เวลาตอบสนอง น้อย→มาก", "Sort: Response time ↓": "เรียง: เวลาตอบสนอง มาก→น้อย", "Sort: Last checked": "เรียง: ตรวจล่าสุด", "Last 24 Hours": "24 ชั่วโมงล่าสุด", "Last 7 Days": "7 วันล่าสุด", "Last 30 Days": "30 วันล่าสุด", "Last 24 hours": "24 ชั่วโมงล่าสุด", "Last 7 days": "7 วันล่าสุด", "Last 30 days": "30 วันล่าสุด", "Custom": "กำหนดเอง", "From": "จาก", "To": "ถึง", "Apply": "ใช้", "All systems": "ทุกระบบ", "Systems": "ระบบ", "Monitoring": "การตรวจสอบ", "Alerts": "การแจ้งเตือน", "Logs &amp; Export": "บันทึก &amp; ส่งออก", "Details": "รายละเอียด", "System Monitoring Portal": "ศูนย์ติดตามสถานะระบบ", "Search systems…": "ค้นหาระบบ…", "Actions": "จัดการ", "Add system": "เพิ่มระบบ", "Alert rules &amp; recipients": "กฎการแจ้งเตือนและผู้รับ", "Alerts fire when a condition starts (not every run), respect the cooldown, and are combined into one message per run.": "แจ้งเตือนเมื่อเกิดเหตุครั้งแรก (ไม่แจ้งซ้ำทุกรอบ) มีช่วงพักการแจ้งเตือน และรวมเป็นข้อความเดียวต่อรอบ", "Apps Script time-driven triggers support 1, 5, 10, 15 or 30 minute intervals. Checks are scheduled samples, not real-time.": "Trigger ของ Apps Script ตั้งได้ทุก 1, 5, 10, 15 หรือ 30 นาที เป็นการตรวจตามรอบ ไม่ใช่แบบเรียลไทม์", "Audit Log": "บันทึกการแก้ไข (Audit)", "Automatic monitoring": "ตรวจอัตโนมัติ", "Availability by period": "อัตราพร้อมใช้งานตามช่วงเวลา", "Availability by system": "อัตราพร้อมใช้งานรายระบบ", "Availability": "อัตราพร้อมใช้งาน", "Avg response": "เวลาตอบสนองเฉลี่ย", "Avg Response": "เวลาตอบสนองเฉลี่ย", "Category": "หมวดหมู่", "Channels": "ช่องทาง", "Check Again": "ตรวจอีกครั้ง", "Check interval (min)": "รอบการตรวจ (นาที)", "Checks": "จำนวนครั้งที่ตรวจ", "Choose a start and end date, then press Apply.": "เลือกวันที่เริ่มต้นและสิ้นสุด แล้วกด \"ใช้\"", "Clear filters": "ล้างตัวกรอง", "Consecutive failures": "ล้มเหลวติดต่อกัน", "Could not load monitoring data": "โหลดข้อมูลการตรวจสอบไม่สำเร็จ", "DISABLED": "ปิดการตรวจ", "Data appears after the first monitoring runs are recorded.": "ข้อมูลจะแสดงหลังจากมีการตรวจสอบรอบแรก", "Delete": "ลบ", "Description": "คำอธิบาย", "Download CSV": "ดาวน์โหลด CSV", "Downtime": "เวลาที่ใช้งานไม่ได้", "Duration": "ระยะเวลา", "Edit": "แก้ไข", "Email (MailApp)": "อีเมล (MailApp)", "Export monitoring history (CSV)": "ส่งออกประวัติการตรวจสอบ (CSV)", "Google Chat webhook": "Google Chat webhook", "HTTP Code": "รหัส HTTP", "HTTP": "HTTP", "Health check": "Health check", "How these numbers are calculated.": "วิธีคำนวณตัวเลขเหล่านี้", "Incident history": "ประวัติเหตุขัดข้อง", "Incidents (7 days)": "เหตุขัดข้อง (7 วัน)", "Install / repair trigger": "ติดตั้ง / ซ่อม Trigger", "Interval / Timeout": "รอบตรวจ / Timeout", "Interval": "รอบตรวจ", "LINE Messaging API": "LINE Messaging API", "Last Checked": "ตรวจล่าสุด", "Last Successful": "สำเร็จล่าสุด", "Last checked": "ตรวจล่าสุด", "Last run duration": "ระยะเวลารอบล่าสุด", "Last run": "รอบล่าสุด", "Last successful": "สำเร็จล่าสุด", "Latest error:": "ข้อผิดพลาดล่าสุด:", "Load": "โหลด", "Managed systems": "ระบบที่ดูแล", "Message": "ข้อความ", "Method": "วิธีตรวจ", "Monitoring Logs": "บันทึกการตรวจสอบ", "Monitoring engine": "ระบบตรวจสอบ", "Monitoring settings": "ตั้งค่าการตรวจสอบ", "Name": "ชื่อ", "No checks recorded in the last 7 days": "ไม่มีข้อมูลการตรวจใน 7 วันที่ผ่านมา", "No errors in this period": "ไม่มีข้อผิดพลาดในช่วงนี้", "No history yet.": "ยังไม่มีประวัติ", "No monitoring data in this period": "ไม่มีข้อมูลการตรวจสอบในช่วงเวลานี้", "No rows yet.": "ยังไม่มีข้อมูล", "No systems match your filters": "ไม่พบระบบที่ตรงกับตัวกรอง", "No systems registered.": "ยังไม่มีระบบที่ลงทะเบียน", "No systems registered": "ยังไม่มีระบบที่ลงทะเบียน", "Ongoing": "ยังไม่แก้ไข", "Open Website": "เปิดเว็บไซต์", "Open database spreadsheet": "เปิดชีตฐานข้อมูล", "Open": "เปิด", "Period": "ช่วงเวลา", "Range": "ช่วงเวลา", "Recent checks": "การตรวจล่าสุด", "Recent errors": "ข้อผิดพลาดล่าสุด", "Remove triggers": "ลบ Trigger", "Response Time": "เวลาตอบสนอง", "Response time trend": "แนวโน้มเวลาตอบสนอง", "Response": "เวลาตอบสนอง", "Retry": "ลองใหม่", "Run monitoring now": "ตรวจสอบตอนนี้", "Save alert settings": "บันทึกการตั้งค่าแจ้งเตือน", "Save settings": "บันทึกการตั้งค่า", "Send test alert": "ส่งการแจ้งเตือนทดสอบ", "Start": "เริ่ม", "Status distribution": "สัดส่วนสถานะ", "Status history (latest checks per system)": "ประวัติสถานะ (การตรวจล่าสุดของแต่ละระบบ)", "Status since": "สถานะนี้ตั้งแต่", "Status": "สถานะ", "Stored in the Settings sheet.": "บันทึกในชีต Settings", "System Events": "เหตุการณ์ระบบ", "System logs": "บันทึกระบบ", "System": "ระบบ", "Time": "เวลา", "Timeout (ms)": "Timeout (ms)", "Timeout": "Timeout", "Trigger frequency": "ความถี่ Trigger", "Triggers installed": "Trigger ที่ติดตั้ง", "Validate database sheets": "ตรวจสอบชีตฐานข้อมูล", "Verified": "ยืนยันแล้ว", "Yes": "มี", "Ask an administrator to register systems.": "ติดต่อผู้ดูแลเพื่อเพิ่มระบบ", "Auto refresh off": "ปิดรีเฟรชอัตโนมัติ", "Automatic monitoring and alerts will stop until a trigger is installed again.": "การตรวจอัตโนมัติและการแจ้งเตือนจะหยุดจนกว่าจะติดตั้ง Trigger ใหม่", "Automatic monitoring off": "ปิดการตรวจอัตโนมัติแล้ว", "Automatic monitoring on": "เปิดการตรวจอัตโนมัติแล้ว", "Automatic monitoring stopped": "หยุดการตรวจอัตโนมัติแล้ว", "Availability %": "พร้อมใช้งาน %", "Availability 24h": "พร้อมใช้งาน 24 ชม.", "Availability 7d": "พร้อมใช้งาน 7 วัน", "Avg response (ms)": "เวลาตอบสนองเฉลี่ย (ms)", "Check": "ตรวจ", "Checking…": "กำลังตรวจ…", "Checks 7d": "ตรวจใน 7 วัน", "Choose start and end dates": "กรุณาเลือกวันที่เริ่มต้นและสิ้นสุด", "Configured": "ตั้งค่าแล้ว", "Confirm": "ยืนยัน", "Continue": "ดำเนินการต่อ", "Database sheets validated": "ตรวจสอบชีตฐานข้อมูลเรียบร้อย", "Disable": "ปิด", "Edit system": "แก้ไขระบบ", "Manual only": "ตรวจด้วยมือเท่านั้น", "Max response": "เวลาตอบสนองสูงสุด", "Monitoring disabled": "ปิดการตรวจระบบนี้แล้ว", "Monitoring enabled": "เปิดการตรวจระบบนี้แล้ว", "Name and URL are required": "กรุณาระบุชื่อและ URL", "No monitoring run has completed yet. Press Refresh All to run the first check.": "ยังไม่มีการตรวจสอบ กด \"ตรวจทั้งหมด\" เพื่อเริ่มตรวจครั้งแรก", "No recipients": "ยังไม่มีผู้รับ", "Not configured": "ยังไม่ตั้งค่า", "Only admins can change automatic monitoring": "เฉพาะผู้ดูแลเท่านั้นที่เปลี่ยนการตรวจอัตโนมัติได้", "Recipients set": "ตั้งผู้รับแล้ว", "Save changes": "บันทึก", "Scheduled checks and alerts will stop until it is turned back on.": "การตรวจตามรอบและการแจ้งเตือนจะหยุดจนกว่าจะเปิดใหม่", "Settings saved": "บันทึกการตั้งค่าแล้ว", "Stop": "หยุด", "System added": "เพิ่มระบบแล้ว", "System deleted": "ลบระบบแล้ว", "System updated": "อัปเดตระบบแล้ว", "This system will no longer be checked or alerted on.": "ระบบนี้จะไม่ถูกตรวจและไม่มีการแจ้งเตือน", "Total Systems": "ระบบทั้งหมด", "Trigger installed": "ติดตั้ง Trigger แล้ว", "Turn the scheduled monitoring trigger on/off": "เปิด/ปิด Trigger ตรวจตามรอบ", "Verified healthy %": "ยืนยันว่าปกติ %", "Verified healthy": "ยืนยันว่าปกติ", "monitored": "กำลังตรวจ", "responding normally": "ตอบสนองปกติ", "unreachable / timeout": "เข้าถึงไม่ได้ / หมดเวลา", "unexpected response": "ตอบกลับผิดปกติ", "sign-in required": "ต้องล็อกอิน", "undetermined": "ระบุไม่ได้", "latest checks": "จากการตรวจล่าสุด", "no data yet": "ยังไม่มีข้อมูล", "never": "ยังไม่เคย", "Are you sure?": "ยืนยันหรือไม่?", "Delete system?": "ลบระบบนี้?", "Disable monitoring?": "ปิดการตรวจระบบนี้?", "Stop automatic monitoring?": "หยุดการตรวจอัตโนมัติ?", "Not checked yet": "ยังไม่ได้ตรวจสอบ", "Close": "ปิด", "Active": "ทำงานอยู่", "every": "ทุก", "min": "นาที", "On": "เปิด", "Off": "ปิด", "Exported": "ส่งออกแล้ว", "rows": "แถว", "checked": "ระบบ", "Checked": "ตรวจแล้ว", "systems in": "ระบบ ใช้เวลา", "Auto refresh on (every": "เปิดรีเฟรชอัตโนมัติ (ทุก", "Monitoring enabled (toggle)": "เปิด", "Logs & Export": "บันทึก & ส่งออก"};
 const store = {
   get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* storage blocked in iframe */ } }
@@ -374,7 +393,7 @@ function renderCards() {
         ${s.status === 'ONLINE' ? esc(s.detail) : `<span class="text-slate-500">${t("Latest error:")}</span> ${esc(s.lastError || s.detail || '—')}`}
       </div>
       <div class="flex gap-2 mt-auto pt-4">
-        <a href="${safeHref(s.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost flex-1 justify-center"><i data-lucide="external-link" class="w-4 h-4"></i>${t("Open")}</a>
+        <a href="${safeHref(s.url)}" target="_blank" rel="noopener noreferrer" data-open-app="${esc(s.id)}" class="btn btn-ghost flex-1 justify-center"><i data-lucide="external-link" class="w-4 h-4"></i>${t("Open")}</a>
         <button data-check="${esc(s.id)}" class="btn btn-ghost flex-1 justify-center" ${busy ? 'disabled' : ''}><i data-lucide="refresh-cw" class="w-4 h-4 ${state.busy.has(s.id) ? 'animate-spin' : ''}"></i>${state.busy.has(s.id) ? t('Checking…') : t('Check')}</button>
         <button data-details="${esc(s.id)}" class="btn btn-ghost flex-1 justify-center"><i data-lucide="info" class="w-4 h-4"></i>${t("Details")}</button>
       </div>
@@ -382,6 +401,10 @@ function renderCards() {
   }).join('');
   $$('[data-check]').forEach((b) => b.addEventListener('click', () => checkOne(b.dataset.check)));
   $$('[data-details]').forEach((b) => b.addEventListener('click', () => openDetails(b.dataset.details)));
+  $$('[data-open-app]').forEach((a) => a.addEventListener('click', (ev) => {
+    const s = state.data.systems.find((x) => x.id === a.dataset.openApp);
+    if (s && s.openMode !== 'newtab') { ev.preventDefault(); openApp(s.id); }
+  }));
   icons();
 }
 function renderFilters() {
@@ -399,7 +422,7 @@ async function loadDashboard(silent) {
   try {
     const d = await api('getDashboardData');
     state.data = d; state.loading = false; state.lastRefresh = new Date();
-    renderHeader(); renderSummary(); renderFilters(); renderCards(); scheduleAutoRefresh();
+    renderHeader(); renderSummary(); renderFilters(); renderCards(); if (state.tab === 'apps') { if (appState.current) renderAppBar(); else renderApps(); } scheduleAutoRefresh();
   } catch (e) {
     state.loading = false;
     if (!state.data) {
@@ -633,7 +656,7 @@ function renderAdminSystems() {
 }
 async function systemForm(s) {
   const c = state.admin; const v = s || { name: '', url: '', description: '', category: 'Operations', enabled: true,
-    checkIntervalMinutes: c.settings.defaultCheckIntervalMinutes, timeoutMs: c.settings.defaultTimeoutMs, healthCheckUrl: '' };
+    checkIntervalMinutes: c.settings.defaultCheckIntervalMinutes, timeoutMs: c.settings.defaultTimeoutMs, healthCheckUrl: '', openMode: 'embed' };
   const r = await Swal.fire({
     title: s ? t('Edit system') : t('Add system'), width: 640, showCancelButton: true, confirmButtonText: s ? t('Save changes') : t('Add system'), confirmButtonColor: '#6366f1', cancelButtonColor: '#334155',
     html: `<div class="grid gap-3 text-sm">
@@ -646,12 +669,15 @@ async function systemForm(s) {
         <label>${t("Check interval (min)")}<input id="f-int" type="number" min="1" max="1440" class="field mt-1" value="${esc(v.checkIntervalMinutes)}"></label>
         <label>${t("Timeout (ms)")}<input id="f-to" type="number" min="1000" max="60000" step="500" class="field mt-1" value="${esc(v.timeoutMs)}"></label>
       </div>
+      <label>${L('วิธีเปิดในหน้า "แอป"', 'How it opens on the Apps page')}<select id="f-open" class="field mt-1">
+        <option value="embed" ${v.openMode !== 'newtab' ? 'selected' : ''}>${L('เปิดในพอร์ทัล (ฝังในหน้า)', 'Inside the portal (embedded)')}</option>
+        <option value="newtab" ${v.openMode === 'newtab' ? 'selected' : ''}>${L('เปิดแท็บใหม่', 'New browser tab')}</option></select></label>
       <label>Health check URL <span class="text-xs text-slate-500">${L('(ไม่บังคับ — URL สาธารณะที่ตอบ "OK" หรือ {"status":"ok"})', '(optional, public endpoint returning "OK" or {"status":"ok"})')}</span><input id="f-health" class="field mt-1" value="${esc(v.healthCheckUrl)}"></label>
       <p class="text-xs text-slate-500">${L(`รอบการตรวจจะทำงานร่วมกับความถี่ Trigger (${esc(c.settings.monitoringIntervalMinutes)} นาที) จึงไม่สั้นกว่าความถี่ Trigger`, `The check interval is applied on top of the trigger frequency (${esc(c.settings.monitoringIntervalMinutes)} min), so the effective interval is never shorter than the trigger.`)}</p></div>`,
     focusConfirm: false,
     preConfirm: async () => {
       const input = { id: s ? s.id : '', name: $('#f-name').value.trim(), url: $('#f-url').value.trim(), description: $('#f-desc').value.trim(),
-        category: $('#f-cat').value.trim(), enabled: $('#f-enabled').checked, checkIntervalMinutes: $('#f-int').value, timeoutMs: $('#f-to').value, healthCheckUrl: $('#f-health').value.trim() };
+        category: $('#f-cat').value.trim(), enabled: $('#f-enabled').checked, checkIntervalMinutes: $('#f-int').value, timeoutMs: $('#f-to').value, healthCheckUrl: $('#f-health').value.trim(), openMode: $('#f-open').value };
       if (!input.name || !input.url) { Swal.showValidationMessage(t('Name and URL are required')); return false; }
       try { return await api('adminSaveSystem', input); } catch (e) { Swal.showValidationMessage(e.message); return false; }
     }
@@ -782,12 +808,102 @@ function renderAdminLogs() {
   };
 }
 
+
+// ----------------------------------------------------------------- apps (one portal for every system)
+const appState = { current: null, frames: new Map(), maxFrames: 4 };
+function detachEl(el) { if (el && el.parentNode) el.parentNode.removeChild(el); }
+function renderApps() {
+  if (!state.data) return;
+  const q = ($('#apps-search').value || '').trim().toLowerCase();
+  const list = state.data.systems.filter((s) => s.enabled && (!q || [s.name, s.description, s.category].join(' ').toLowerCase().includes(q)));
+  const groups = {};
+  list.forEach((s) => { (groups[s.category] = groups[s.category] || []).push(s); });
+  $('#apps-list').innerHTML = Object.keys(groups).sort().map((cat) => `
+    <div class="pt-2 pb-1 px-2 text-[10px] uppercase tracking-widest text-indigo-300/80 font-semibold">${esc(cat)}</div>
+    ${groups[cat].map((s) => `<button data-app="${esc(s.id)}" class="w-full text-left flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition ${appState.current === s.id ? 'bg-indigo-500/20 border border-indigo-400/40' : 'hover:bg-slate-800/60 border border-transparent'}">
+      <span class="w-2 h-2 rounded-full shrink-0 ${meta(s.status).dot}" title="${esc(meta(s.status).label)}"></span>
+      <span class="min-w-0 flex-1"><span class="block text-sm text-slate-100 truncate">${esc(s.name)}</span><span class="block text-[11px] text-slate-500 truncate">${esc(s.description)}</span></span>
+      ${s.openMode === 'newtab' ? '<i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-500"></i>' : ''}
+    </button>`).join('')}`).join('') || `<p class="text-sm text-slate-500 p-3">${t('No systems match your filters')}</p>`;
+  $$('#apps-list [data-app]').forEach((b) => b.addEventListener('click', () => openApp(b.dataset.app)));
+  if (!appState.current) renderAppWelcome(); else renderAppBar();
+  icons();
+}
+function renderAppWelcome() {
+  $('#app-bar').innerHTML = `<div class="text-sm text-slate-300 font-medium">${L('เลือกระบบจากเมนูด้านซ้าย หรือกดการ์ดด้านล่าง เพื่อใช้งานในหน้านี้', 'Pick a system on the left, or a card below, to use it here')}</div>`;
+  $('#app-hint').classList.add('hidden');
+  appState.frames.forEach((fr) => fr.classList.add('hidden'));
+  const sys = (state.data?.systems || []).filter((s) => s.enabled);
+  let welcome = $('#app-welcome');
+  if (!welcome) { welcome = document.createElement('div'); welcome.id = 'app-welcome'; welcome.className = 'absolute inset-0 overflow-y-auto p-5'; $('#app-stage').appendChild(welcome); }
+  welcome.classList.remove('hidden');
+  welcome.innerHTML = `<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">${sys.map((s) => `
+    <button data-app-tile="${esc(s.id)}" class="glass glass-hover rounded-2xl p-4 text-left">
+      <div class="flex items-center justify-between mb-2"><span class="text-[10px] uppercase tracking-widest text-indigo-300/90">${esc(s.category)}</span>
+        <span class="inline-flex items-center gap-1 text-[11px] ${meta(s.status).text}"><span class="w-2 h-2 rounded-full ${meta(s.status).dot}"></span>${esc(meta(s.status).label)}</span></div>
+      <div class="font-semibold text-white">${esc(s.name)}</div><div class="text-xs text-slate-400 mt-0.5">${esc(s.description)}</div>
+    </button>`).join('')}</div>`;
+  $$('[data-app-tile]').forEach((b) => b.addEventListener('click', () => openApp(b.dataset.appTile)));
+}
+function renderAppBar() {
+  const s = state.data.systems.find((x) => x.id === appState.current); if (!s) return;
+  const m = meta(s.status);
+  $('#app-bar').innerHTML = `
+    <div class="min-w-0 flex-1"><div class="font-semibold text-white truncate">${esc(s.name)}</div>
+      <div class="text-[11px] text-slate-500 truncate">${esc(s.description)}</div></div>
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold ${m.chip} ${m.text}"><span class="w-2 h-2 rounded-full ${m.dot}"></span>${esc(m.label)}</span>
+    <span class="text-[11px] text-slate-500 hidden sm:inline">${esc(fmtMs(s.responseTime))} • ${esc(ago(s.lastChecked))}</span>
+    <button id="app-home" class="btn btn-ghost !py-1.5" title="${L('ทุกระบบ', 'All apps')}"><i data-lucide="layout-grid" class="w-4 h-4"></i></button>
+    <button id="app-reload" class="btn btn-ghost !py-1.5" title="${L('โหลดใหม่', 'Reload')}"><i data-lucide="rotate-cw" class="w-4 h-4"></i></button>
+    <button id="app-check" class="btn btn-ghost !py-1.5" title="${t('Check')}"><i data-lucide="activity" class="w-4 h-4"></i></button>
+    <a href="${safeHref(s.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost !py-1.5"><i data-lucide="external-link" class="w-4 h-4"></i><span class="hidden sm:inline">${L('เปิดแท็บใหม่', 'New tab')}</span></a>`;
+  $('#app-home').onclick = () => { appState.current = null; renderApps(); };
+  $('#app-reload').onclick = () => { const fr = appState.frames.get(s.id); if (fr) fr.src = s.url; };
+  $('#app-check').onclick = () => checkOne(s.id);
+  const hint = $('#app-hint');
+  hint.innerHTML = L('ถ้าหน้าระบบว่างหรือขึ้นว่าปฏิเสธการเชื่อมต่อ แปลว่าระบบนั้นไม่อนุญาตให้ฝังในหน้าอื่นหรือต้องล็อกอินก่อน ให้กด "เปิดแท็บใหม่" (ผู้ดูแลตั้งให้เปิดแท็บใหม่อัตโนมัติได้ที่ ผู้ดูแล → ระบบ)',
+    'If the app stays blank or refuses to connect, it does not allow embedding or needs sign-in first. Use "New tab" (admins can make it always open in a new tab in Admin → Systems).');
+  hint.classList.remove('hidden');
+  icons();
+}
+function openApp(id) {
+  const s = state.data.systems.find((x) => x.id === id); if (!s) return;
+  if (s.openMode === 'newtab') {
+    window.open(s.url, '_blank', 'noopener');
+    toast('info', L(`เปิด ${s.name} ในแท็บใหม่แล้ว`, `Opened ${s.name} in a new tab`));
+    return;
+  }
+  appState.current = id;
+  const welcome = $('#app-welcome'); if (welcome) welcome.classList.add('hidden');
+  appState.frames.forEach((f) => f.classList.add('hidden'));
+  let fr = appState.frames.get(id);
+  if (!fr) {
+    fr = document.createElement('iframe');
+    fr.className = 'absolute inset-0 w-full h-full border-0 bg-white';
+    fr.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen');
+    fr.title = s.name;
+    fr.src = s.url;
+    $('#app-stage').appendChild(fr);
+    appState.frames.set(id, fr);
+    // Keep at most N apps loaded (switching back keeps their state); unload the oldest.
+    if (appState.frames.size > appState.maxFrames) {
+      const oldest = appState.frames.keys().next().value;
+      detachEl(appState.frames.get(oldest)); appState.frames.delete(oldest);
+    }
+  } else {
+    appState.frames.delete(id); appState.frames.set(id, fr);
+  }
+  fr.classList.remove('hidden');
+  if (state.tab !== 'apps') switchTab('apps'); else renderApps();
+}
+
 // ----------------------------------------------------------------- tabs & events
 function switchTab(tab) {
   if (tab === 'admin' && !state.data?.user?.isAdmin) return;
   state.tab = tab;
   $$('.tab-btn').forEach((b) => b.classList.toggle('tab-active', b.dataset.tab === tab));
-  ['dashboard', 'analytics', 'admin'].forEach((name) => $('#tab-' + name).classList.toggle('hidden', name !== tab));
+  ['dashboard', 'apps', 'analytics', 'admin'].forEach((name) => $('#tab-' + name).classList.toggle('hidden', name !== tab));
+  if (tab === 'apps') renderApps();
   if (tab === 'analytics') loadAnalytics();
   if (tab === 'admin') loadAdmin();
 }
@@ -802,6 +918,7 @@ function bindEvents() {
     if (state.range !== 'custom') loadAnalytics();
   }));
   $('#apply-range').addEventListener('click', loadAnalytics);
+  $('#apps-search').addEventListener('input', renderApps);
   $('#analytics-system').addEventListener('change', loadAnalytics);
   ['#search', '#filter-category', '#filter-status', '#sort'].forEach((s) => $(s).addEventListener(s === '#search' ? 'input' : 'change', renderCards));
   $('#refresh-all').addEventListener('click', refreshAll);

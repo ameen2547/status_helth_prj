@@ -96,6 +96,18 @@ var DatabaseService = {
     }
     var width = Math.max(sheet.getLastColumn(), headers.length);
     var actual = sheet.getRange(1, 1, 1, width).getValues()[0];
+    // Schema migration: new columns are only ever appended at the end. If the
+    // sheet has the older, shorter header row, add the missing headers.
+    var migrated = false;
+    for (var k = 0; k < headers.length; k++) {
+      if (String(actual[k]).trim() === '' && actual.slice(k).join('') === '') {
+        sheet.getRange(1, k + 1, 1, headers.length - k).setValues([headers.slice(k)])
+          .setFontWeight('bold').setBackground('#1e1b4b').setFontColor('#e0e7ff');
+        for (var m = k; m < headers.length; m++) actual[m] = headers[m];
+        migrated = true;
+        break;
+      }
+    }
     for (var i = 0; i < headers.length; i++) {
       if (String(actual[i]).trim() !== headers[i]) {
         throw new Error('Header mismatch in sheet "' + name + '" column ' + (i + 1) +
@@ -103,7 +115,7 @@ var DatabaseService = {
           'Restore the header row (see README) before the portal can write to this sheet.');
       }
     }
-    return { sheet: name, status: 'validated' };
+    return { sheet: name, status: migrated ? 'migrated' : 'validated' };
   },
 
   /** Column formats and data validation (applied once on sheet creation). */
